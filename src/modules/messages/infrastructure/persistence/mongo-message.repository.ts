@@ -10,6 +10,7 @@ const toDomain = (doc: MessageDocument): ContactMessage =>
     doc.phone,
     doc.email,
     doc.message,
+    doc.language,
     doc.createdAt,
   );
 
@@ -26,6 +27,7 @@ export class MongoMessageRepository implements MessageRepository {
       phone: message.phone,
       email: message.email,
       message: message.message,
+      language: message.language,
       createdAt: message.createdAt,
     });
 

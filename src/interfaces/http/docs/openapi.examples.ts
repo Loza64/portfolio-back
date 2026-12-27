@@ -110,6 +110,7 @@ export const messageInput = {
   phone: '+503 7000-0000',
   email: 'ana@example.com',
   message: 'Hola Roberto, necesito una tienda en línea para mi negocio.',
+  language: 'es',
 };
 
 export const message = { id: IDS.message, ...messageInput, createdAt };

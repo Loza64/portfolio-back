@@ -38,9 +38,7 @@ export const env = {
     minAgeMinutes: int(process.env.ORPHAN_UPLOADS_CLEANUP_MIN_AGE_MINUTES, 30),
   },
 
-  MAIL_HOST: process.env.MAIL_HOST ?? '',
-  MAIL_PORT: Number(process.env.MAIL_PORT) || 465,
-  MAIL_USER: process.env.MAIL_USER ?? '',
-  MAIL_PASS: process.env.MAIL_PASS ?? '',
-  MAIL_TO: process.env.MAIL_TO ?? process.env.MAIL_USER ?? '',
+  BREVO_API_KEY: process.env.BREVO_API_KEY ?? '',
+  MAIL_FROM: process.env.MAIL_FROM ?? '',
+  MAIL_TO: process.env.MAIL_TO ?? '',
 };

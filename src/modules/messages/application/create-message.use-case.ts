@@ -18,16 +18,21 @@ export class CreateMessageUseCase {
       input.phone,
       input.email,
       input.message,
+      input.language,
     );
 
     const saved = await this.messageRepository.save(message);
-
-    try {
-      await this.mailSender.sendContactNotification(saved);
-    } catch (err) {
-      errorLog('No se pudo enviar el correo de notificacion: %O', err);
-    }
-
+    void this.sendMails(saved);
     return saved;
+  }
+
+  private async sendMails(message: ContactMessage): Promise<void> {
+    const results = await Promise.allSettled([
+      this.mailSender.sendContactNotification(message),
+      this.mailSender.sendContactConfirmation(message),
+    ]);
+    for (const result of results) {
+      if (result.status === 'rejected') errorLog('No se pudo enviar un correo de contacto: %O', result.reason);
+    }
   }
 }

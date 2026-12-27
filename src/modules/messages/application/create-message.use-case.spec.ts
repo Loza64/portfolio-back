@@ -10,32 +10,38 @@ describe('CreateMessageUseCase', () => {
     phone: '+50370000000',
     message: 'Este es un mensaje de prueba con suficiente longitud.',
   };
-
-  it('guarda el mensaje y notifica por correo', async () => {
-    const repo: jest.Mocked<MessageRepository> = {
-      findAll: jest.fn(),
-      save: jest.fn().mockImplementation((m) => Promise.resolve(m)),
-    };
-    const mailSender: jest.Mocked<MailSender> = { sendContactNotification: jest.fn().mockResolvedValue(undefined) };
-
-    const useCase = new CreateMessageUseCase(repo, mailSender);
-    const result = await useCase.execute(dto);
-
-    expect(repo.save).toHaveBeenCalledTimes(1);
-    expect(mailSender.sendContactNotification).toHaveBeenCalledWith(result);
+  const repo = (): jest.Mocked<MessageRepository> => ({
+    findAll: jest.fn(),
+    save: jest.fn().mockImplementation((m) => Promise.resolve(m)),
+  });
+  const mails = (): jest.Mocked<MailSender> => ({
+    sendContactNotification: jest.fn().mockResolvedValue(undefined),
+    sendContactConfirmation: jest.fn().mockResolvedValue(undefined),
   });
 
-  it('no falla si el envio de correo falla (el mensaje ya quedo guardado)', async () => {
-    const repo: jest.Mocked<MessageRepository> = {
-      findAll: jest.fn(),
-      save: jest.fn().mockImplementation((m) => Promise.resolve(m)),
-    };
-    const mailSender: jest.Mocked<MailSender> = {
-      sendContactNotification: jest.fn().mockRejectedValue(new Error('SMTP caido')),
-    };
+  it('guarda el mensaje y envia el aviso y la confirmacion', async () => {
+    const [repository, mailSender] = [repo(), mails()];
+    const result = await new CreateMessageUseCase(repository, mailSender).execute({ ...dto, language: 'en' });
+    expect(repository.save).toHaveBeenCalledTimes(1);
+    expect(result.language).toBe('en');
+    expect(mailSender.sendContactNotification).toHaveBeenCalledWith(result);
+    expect(mailSender.sendContactConfirmation).toHaveBeenCalledWith(result);
+  });
 
-    const useCase = new CreateMessageUseCase(repo, mailSender);
+  it('usa español si no se indica el idioma', async () => {
+    expect((await new CreateMessageUseCase(repo(), mails()).execute(dto)).language).toBe('es');
+  });
 
-    await expect(useCase.execute(dto)).resolves.toBeDefined();
+  it('responde sin esperar a que salgan los correos', async () => {
+    const mailSender = mails();
+    mailSender.sendContactNotification.mockReturnValue(new Promise(() => undefined));
+    await expect(new CreateMessageUseCase(repo(), mailSender).execute(dto)).resolves.toBeDefined();
+  });
+
+  it('si un correo falla, el otro sale y el mensaje queda guardado', async () => {
+    const mailSender = mails();
+    mailSender.sendContactNotification.mockRejectedValue(new Error('Brevo caido'));
+    await expect(new CreateMessageUseCase(repo(), mailSender).execute(dto)).resolves.toBeDefined();
+    expect(mailSender.sendContactConfirmation).toHaveBeenCalledTimes(1);
   });
 });

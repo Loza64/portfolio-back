@@ -56,7 +56,7 @@ import { DeleteCategoryUseCase } from 'src/modules/categories/application/delete
 import { CategoryController } from 'src/modules/categories/infrastructure/http/category.controller';
 
 import { MongoMessageRepository } from 'src/modules/messages/infrastructure/persistence/mongo-message.repository';
-import { NodemailerMailSender } from 'src/shared/infrastructure/mail/sender/nodemailer-mail.sender';
+import { BrevoMailSender } from 'src/shared/infrastructure/mail/sender/brevo-mail.sender';
 import { CreateMessageUseCase } from 'src/modules/messages/application/create-message.use-case';
 import { MessageController } from 'src/modules/messages/infrastructure/http/message.controller';
 
@@ -122,7 +122,7 @@ export interface Cradle {
   categoryController: CategoryController;
 
   messageRepository: MongoMessageRepository;
-  mailSender: NodemailerMailSender;
+  mailSender: BrevoMailSender;
   createMessageUseCase: CreateMessageUseCase;
   messageController: MessageController;
 
@@ -199,7 +199,7 @@ export const buildContainer = (): Container => {
     categoryController: asClass(CategoryController, { lifetime: Lifetime.SINGLETON }),
 
     messageRepository: asClass(MongoMessageRepository, { lifetime: Lifetime.SINGLETON }),
-    mailSender: asClass(NodemailerMailSender, { lifetime: Lifetime.SINGLETON }),
+    mailSender: asClass(BrevoMailSender, { lifetime: Lifetime.SINGLETON }),
     createMessageUseCase: asClass(CreateMessageUseCase, { lifetime: Lifetime.SINGLETON }),
     messageController: asClass(MessageController, { lifetime: Lifetime.SINGLETON }),
 

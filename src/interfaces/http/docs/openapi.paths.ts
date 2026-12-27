@@ -276,7 +276,7 @@ export const paths: Json = {
       operationId: 'createMessage',
       summary: 'Enviar un mensaje de contacto',
       description:
-        'Público. Guarda el mensaje y avisa por correo; si el correo falla, el mensaje queda guardado igual. Máximo 10 por minuto.',
+        'Público. Guarda el mensaje y envía dos correos: el aviso y una confirmación a quien escribió, en su idioma. Si un correo falla, el mensaje queda guardado igual. Máximo 10 por minuto.',
       requestBody: body('CreateMessage', { mensaje: example('Mensaje', examples.messageInput) }),
       responses: { 201: ok('Recibido.', ref('Message'), examples.message) },
     },

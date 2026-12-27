@@ -168,6 +168,12 @@ puede eliminar. `GET /api/skills/technical?category={id}` devuelve solo las de e
 
 `image` es el logotipo, subido antes con `POST /api/uploads`; `percentage` es opcional.
 
+## Correos de contacto
+
+Al recibir un mensaje se envían dos correos con [Brevo](https://www.brevo.com): el aviso a `MAIL_TO`, y una confirmación a
+quien escribió, en el idioma de `language` (`es` o `en`). Salen después de responder, y si fallan el mensaje queda
+guardado. Las plantillas están en `src/shared/infrastructure/mail/templates/`.
+
 ## Errores
 
 Todos responden `{ status, message }`, y `message` varía según el caso:

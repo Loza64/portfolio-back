@@ -1,4 +1,5 @@
-import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { MESSAGE_LANGUAGES, MessageLanguage } from 'src/modules/messages/domain/message.entity';
 
 export class CreateMessageDto {
   @IsNotEmpty()
@@ -36,4 +37,8 @@ export class CreateMessageDto {
   @MinLength(20)
   @MaxLength(500)
   message!: string;
+
+  @IsOptional()
+  @IsIn(MESSAGE_LANGUAGES, { message: 'language debe ser es o en.' })
+  language?: MessageLanguage;
 }

@@ -277,6 +277,7 @@ export const schemas: Record<string, Schema> = {
     phone: { type: 'string' },
     email: { type: 'string', format: 'email' },
     message: { type: 'string' },
+    language: { type: 'string', enum: ['es', 'en'], description: 'Idioma de la persona.' },
   }),
   CreateMessage: input(
     {
@@ -291,6 +292,7 @@ export const schemas: Record<string, Schema> = {
       },
       email: { type: 'string', format: 'email', maxLength: 100, description: 'Correo al que responder.' },
       message: { type: 'string', minLength: 20, maxLength: 500, description: 'Entre 20 y 500 caracteres.' },
+      language: { type: 'string', enum: ['es', 'en'], default: 'es', description: 'Idioma en que se envía la confirmación.' },
     },
     ['firstName', 'lastName', 'phone', 'email', 'message'],
   ),

@@ -1,3 +1,7 @@
+export const MESSAGE_LANGUAGES = ['es', 'en'] as const;
+export type MessageLanguage = (typeof MESSAGE_LANGUAGES)[number];
+export const DEFAULT_MESSAGE_LANGUAGE: MessageLanguage = 'es';
+
 export class ContactMessage {
   constructor(
     public readonly id: string,
@@ -6,6 +10,7 @@ export class ContactMessage {
     public readonly phone: string,
     public readonly email: string,
     public readonly message: string,
+    public readonly language: MessageLanguage = DEFAULT_MESSAGE_LANGUAGE,
     public readonly createdAt: Date = new Date(),
   ) {}
 
@@ -17,6 +22,7 @@ export class ContactMessage {
       phone: this.phone,
       email: this.email,
       message: this.message,
+      language: this.language,
       createdAt: this.createdAt,
     };
   }
