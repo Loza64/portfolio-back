@@ -1,26 +1,32 @@
-import { Schema, model, Document } from 'mongoose';
+import { PaginateModel, Schema, Types, model } from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
+import { UPLOAD_MODEL } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 
-export interface TechnicalSkillDocument extends Document {
+export interface TechnicalSkillDocument {
+  _id: Types.ObjectId;
   name: string;
-  type: string;
-  percentage: number;
-  image: { url: string; publicId: string };
+  imageId?: Types.ObjectId | null;
+  categoryId?: Types.ObjectId | null;
+  percentage?: number | null;
+  image?: { url: string; publicId: string };
   createdAt: Date;
 }
 
 const technicalSkillSchema = new Schema<TechnicalSkillDocument>(
   {
     name: { type: String, required: true, unique: true, maxlength: 100 },
-    type: { type: String, required: true, maxlength: 100 },
-    percentage: { type: Number, required: true, min: 0, max: 100 },
+    imageId: { type: Schema.Types.ObjectId, ref: UPLOAD_MODEL, default: null, index: true },
+    categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
+    percentage: { type: Number, default: null, min: 0, max: 100 },
     image: {
-      url: { type: String, required: true },
-      publicId: { type: String, required: true },
-      _id: false,
+      type: new Schema({ url: String, publicId: String }, { _id: false }),
+      default: undefined,
     },
     createdAt: { type: Date, default: () => new Date() },
   },
   { versionKey: false },
 );
 
-export const TechnicalSkillModel = model<TechnicalSkillDocument>('TechnicalSkill', technicalSkillSchema);
+technicalSkillSchema.plugin(mongoosePaginate);
+
+export const TechnicalSkillModel = model<TechnicalSkillDocument, PaginateModel<TechnicalSkillDocument>>('TechnicalSkill', technicalSkillSchema);

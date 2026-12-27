@@ -1,20 +1,26 @@
+import { LocalizedText } from 'src/shared/domain/localized-text';
+import { Upload } from 'src/modules/uploads/domain/upload.entity';
+
 export interface ProjectLinks {
   github?: string | null;
   app?: string | null;
 }
 
-export interface ProjectImage {
-  url: string;
-  publicId: string;
+export interface ProjectExperience {
+  id: string;
+  title: LocalizedText;
 }
 
 export class Project {
   constructor(
     public readonly id: string,
     public readonly title: string,
-    public readonly description: string,
-    public readonly image: ProjectImage,
+    public readonly description: LocalizedText,
+    public readonly image: Upload | null,
     public readonly links: ProjectLinks,
+    public readonly from: string,
+    public readonly to: string | null = null,
+    public readonly experience: ProjectExperience | null = null,
     public readonly createdAt: Date = new Date(),
   ) {}
 
@@ -23,8 +29,11 @@ export class Project {
       id: this.id,
       title: this.title,
       description: this.description,
-      image: this.image,
+      image: this.image?.toPublic() ?? null,
       links: this.links,
+      from: this.from,
+      to: this.to,
+      experience: this.experience,
       createdAt: this.createdAt,
     };
   }

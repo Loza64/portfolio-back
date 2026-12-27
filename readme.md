@@ -30,9 +30,9 @@ REST API seria:
 
 ```http
 GET    /api/health/hello
-POST   /api/users
-POST   /api/files/upload
-GET    /api/notifications/notify
+GET    /api/projects
+PATCH  /api/projects/:id
+POST   /api/uploads
 ```
 
 ## Use Cases: el corazón de la arquitectura
@@ -57,11 +57,146 @@ y cambias UNA línea en `composition-root.ts`. Ni el use case ni el controller s
 
 ## Composition Root
 
-`src/composition-root.ts` es el único archivo que conoce simultáneamente las interfaces y sus
-implementaciones concretas: aquí se instancian los repositorios/adaptadores y se inyectan
-"a mano" (constructor injection) en los use cases y controllers — sin un framework de DI, tal
-como lo haría cualquier proyecto Express serio. `src/app.ts` arma el `container` y monta las
-rutas de cada módulo bajo `/api`.
+`src/composition-root.ts` es el único archivo que conoce las implementaciones concretas. Las registra
+en un contenedor de [Awilix](https://github.com/jeffijoe/awilix) como instancias únicas (`SINGLETON`), y
+`src/app.ts` monta con él las rutas de cada módulo bajo `/api`.
+
+El contenedor usa el modo `CLASSIC`: inyecta cada dependencia por el **nombre del parámetro** del
+constructor. Para agregar una clase:
+
+1. Añade su nombre y tipo a `Cradle`.
+2. Regístrala con `asClass` (o `asValue` si es un valor).
+3. Usa ese mismo nombre en el constructor que la necesita.
+
+`composition-root.spec.ts` resuelve todo lo registrado, así que un nombre mal escrito falla en las
+pruebas. Por esa inyección por nombre, el código compilado no debe minificarse.
+
+## Imágenes (módulo `uploads`)
+
+Las imágenes se suben una vez y las entidades las referencian por `id`. Los archivos viven en
+Cloudinary y sus datos en la colección `uploads`.
+
+| Ruta | Qué hace |
+| --- | --- |
+| `POST /api/uploads` | Sube una imagen (`file`, y `tags` opcional) |
+| `POST /api/uploads/many` | Sube hasta 10 (`files`); si una falla, no queda ninguna |
+| `GET /api/uploads?page=1&pageSize=30` | Lista paginada |
+| `GET /api/uploads/:id` | Detalle |
+| `DELETE /api/uploads/:id` | Elimina; responde `409` si está en uso |
+
+- **Solo imágenes**: JPG, PNG, WebP, GIF, AVIF y SVG, de hasta 10 MB. Se comprueba el contenido
+  real, no solo el tipo declarado.
+- **Blurhash obligatorio**: se calcula al subir; si no se puede calcular, la imagen se rechaza.
+- `blurhash` y `placeholderUrl` sirven para mostrar una versión borrosa mientras carga la imagen.
+  Usa `secureUrl` (https) para mostrarla.
+- Una imagen que ninguna entidad usa se elimina sola, también de Cloudinary, pasados 30 minutos.
+  Los usos se detectan por los campos con `ref: 'Upload'` de los esquemas de Mongoose.
+
+```bash
+# 1. Subir la imagen
+curl -X POST http://localhost:8080/api/uploads -H "X-API-Key: $ADMIN_API_KEY" -F "file=@captura.png"
+
+# 2. Crear el proyecto con el id que devolvió
+curl -X POST http://localhost:8080/api/projects -H "X-API-Key: $ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Mi proyecto","description":{"es":"Qué hace","en":"What it does"},"links":{"app":"https://..."},"from":"2026-01-01","to":null,"image":{"id":"..."}}'
+```
+
+## Paginación
+
+Todos los listados (`about`, `projects`, `services`, `categories`, `skills/*` y `uploads`) usan `mongoose-paginate-v2` y
+responden con el mismo formato que espera el SDK del front:
+
+```http
+GET /api/projects?page=1&pageSize=30
+```
+
+```json
+{
+  "data": [],
+  "pagination": { "total": 6, "page": 1, "pageSize": 30, "nextCursor": "", "pageCount": 1 }
+}
+```
+
+`pageSize` es 30 por defecto y 200 como máximo. `nextCursor` es el número de la página siguiente, o
+vacío si es la última.
+
+## Idiomas
+
+Los textos traducibles se guardan y se devuelven con los dos idiomas, `{ "es": "...", "en": "..." }`,
+y el front muestra el elegido. Aplica a `title` y `description` de `about`, `description` de
+`projects` y `name` de `skills/professional`, `services` y `categories`. Al crear o editar hay que enviar ambos.
+
+### Experiencia (`about`)
+
+```json
+{
+  "title": { "es": "Desarrollador Web", "en": "Web Developer" },
+  "description": { "es": "Qué hice...", "en": "What I did..." },
+  "icon": "briefcase-business",
+  "from": "2025-05-01",
+  "to": null
+}
+```
+
+- `icon`: nombre de un icono de [Lucide](https://lucide.dev/icons). Si se omite, `briefcase-business`.
+- `from`: fecha de inicio. El listado se ordena por ella, de la más reciente a la más antigua.
+- `to`: si se omite o va vacío, la experiencia es la **actual**. Para volver a dejarla así, envía `null`.
+
+`projects` usa `from` y `to` con las mismas reglas.
+
+Cada proyecto puede conectarse a **una** experiencia, y una experiencia puede tener varios proyectos. Al crear o
+editar el proyecto se envía `"experience": { "id": "..." }`, o `null` para quitarla.
+
+### Servicios (`services`)
+
+```json
+{ "name": { "es": "Desarrollo web", "en": "Web development" }, "icon": "laptop-minimal" }
+```
+
+El front los muestra por orden de creación: los nuevos salen al final.
+
+### Categorías y habilidades técnicas
+
+```json
+{ "name": { "es": "Base de datos", "en": "Databases" }, "icon": "database", "order": 3 }
+{ "name": "PostgreSQL", "image": { "id": "..." }, "category": { "id": "..." } }
+```
+
+Cada habilidad pertenece a una categoría, y el front las muestra según `order`. Una categoría con habilidades no se
+puede eliminar. `GET /api/skills/technical?category={id}` devuelve solo las de esa categoría; sin `category`, todas.
+
+`image` es el logotipo, subido antes con `POST /api/uploads`; `percentage` es opcional.
+
+## Errores
+
+Todos responden `{ status, message }`, y `message` varía según el caso:
+
+```json
+{ "status": 404, "message": "Proyecto no encontrado" }
+{ "status": 400, "message": ["Tipo de archivo no permitido: a.pdf...", "Tipo de archivo no permitido: b.pdf..."] }
+{ "status": 400, "message": { "title.en": "Es obligatorio.", "phone": ["phone es invalido.", "Debe tener al menos 4 caracteres."] } }
+```
+
+En desarrollo, los errores inesperados (500) incluyen además `detail`.
+
+## Documentación de la API
+
+La API está documentada con [Scalar](https://scalar.com), en desarrollo y en producción:
+
+| Ruta | Qué es |
+| --- | --- |
+| `/api/docs` | Página interactiva, con ejemplos y botón para probar cada endpoint |
+| `/api/docs/openapi.json` | Documento OpenAPI 3.1, para importar en Postman o generar clientes |
+
+El contenido está en `src/interfaces/http/docs/`.
+`docs.spec.ts` falla si una ruta queda sin documentar o si un ejemplo no pasa la validación.
+
+## Administración
+
+Leer el contenido y enviar mensajes es público. Todo lo demás (`POST`, `PATCH` y `DELETE` de
+`about`, `projects`, `services`, `categories`, `skills/technical` y `skills/professional`, y todo `uploads`) exige la cabecera
+`X-API-Key` con el valor de `ADMIN_API_KEY`.
 
 ## Comandos
 
@@ -75,6 +210,13 @@ rutas de cada módulo bajo `/api`.
 ## librerías instaladas
 
 - **express**: framework HTTP
+- **awilix**: contenedor de inyección de dependencias
+- **sharp** + **blurhash**: validación de imágenes y cálculo del blurhash
+- **cloudinary**: almacenamiento de imágenes
+- **opossum**: circuit breaker y timeout para Cloudinary
+- **croner**: limpieza programada de imágenes sin uso
+- **express-rate-limit**: límite de subidas y mensajes
+- **mongoose-paginate-v2**: paginación de los listados
 - **multer**: manejo de `multipart/form-data`
 - **cors** / **helmet** / **morgan**: seguridad y logging HTTP
 - **dotenv**: variables de entorno (`src/shared/config/env.ts`)
@@ -90,7 +232,7 @@ cp .env.example .env
 ```
 
 ```.env
-PORT=4000
+PORT=8080
 ORIGIN=http://localhost:12312
 NODE_ENV=development
 ```

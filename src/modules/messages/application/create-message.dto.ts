@@ -1,9 +1,10 @@
-import { IsEmail, IsNotEmpty, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class CreateMessageDto {
   @IsNotEmpty()
   @IsString()
   @MinLength(2)
+  @MaxLength(100)
   @Matches(/^(?! )[A-Za-zÀ-ÿ]+( [A-Za-zÀ-ÿ]+)*$/, {
     message: 'firstName debe tener al menos 2 caracteres y no puede iniciar con un espacio.',
   })
@@ -12,6 +13,7 @@ export class CreateMessageDto {
   @IsNotEmpty()
   @IsString()
   @MinLength(2)
+  @MaxLength(100)
   @Matches(/^(?! )[A-Za-zÀ-ÿ]+( [A-Za-zÀ-ÿ]+)*$/, {
     message: 'lastName debe tener al menos 2 caracteres y no puede iniciar con un espacio.',
   })
@@ -19,17 +21,19 @@ export class CreateMessageDto {
 
   @IsNotEmpty()
   @IsEmail()
-  @Matches(/^\w+([.-_+]?\w+)*@\w+([.-]?\w+)*(\.\w{2,10})+$/, { message: 'email tiene un formato invalido.' })
+  @MaxLength(100)
   email!: string;
 
   @IsNotEmpty()
+  @IsString()
   @MinLength(4)
-  @Matches(/^\+?[1-9]\d{1,14}([ -]?[\d()]+)*$/, { message: 'phone es invalido.' })
+  @MaxLength(25)
+  @Matches(/^\+?[1-9][\d ()-]+$/, { message: 'phone es invalido.' })
   phone!: string;
 
   @IsNotEmpty()
   @IsString()
   @MinLength(20)
-  @Matches(/^[a-zA-ZÁ-ÿ0-9\s.,()-]+$/, { message: 'message contiene caracteres no permitidos.' })
+  @MaxLength(500)
   message!: string;
 }

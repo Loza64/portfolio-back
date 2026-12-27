@@ -1,30 +1,44 @@
-import { Schema, model, Document } from 'mongoose';
+import { PaginateModel, Schema, Types, model } from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
+import { LocalizedText } from 'src/shared/domain/localized-text';
+import { localizedText } from 'src/shared/infrastructure/database/localized-text.schema';
+import { UPLOAD_MODEL } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 
-export interface ProjectDocument extends Document {
+export interface ProjectDocument {
+  _id: Types.ObjectId;
   title: string;
-  description: string;
-  image: { url: string; publicId: string };
+  description: LocalizedText;
+  imageId?: Types.ObjectId | null;
+  experienceId?: Types.ObjectId | null;
+  image?: { url: string; publicId: string };
   links: { github?: string | null; app?: string | null };
+  from: string;
+  to: string | null;
   createdAt: Date;
 }
 
 const projectSchema = new Schema<ProjectDocument>(
   {
     title: { type: String, required: true, unique: true, maxlength: 100 },
-    description: { type: String, required: true, maxlength: 500 },
+    description: localizedText(1000),
+    imageId: { type: Schema.Types.ObjectId, ref: UPLOAD_MODEL, default: null, index: true },
+    experienceId: { type: Schema.Types.ObjectId, ref: 'About', default: null, index: true },
     image: {
-      url: { type: String, required: true },
-      publicId: { type: String, required: true },
-      _id: false,
+      type: new Schema({ url: String, publicId: String }, { _id: false }),
+      default: undefined,
     },
     links: {
       github: { type: String, default: null },
       app: { type: String, default: null },
       _id: false,
     },
+    from: { type: String, required: true },
+    to: { type: String, default: null },
     createdAt: { type: Date, default: () => new Date() },
   },
   { versionKey: false },
 );
 
-export const ProjectModel = model<ProjectDocument>('Project', projectSchema);
+projectSchema.plugin(mongoosePaginate);
+
+export const ProjectModel = model<ProjectDocument, PaginateModel<ProjectDocument>>('Project', projectSchema);

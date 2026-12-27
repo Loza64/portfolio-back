@@ -1,6 +1,7 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, Types, model } from 'mongoose';
 
-export interface MessageDocument extends Document {
+export interface MessageDocument {
+  _id: Types.ObjectId;
   firstName: string;
   lastName: string;
   phone: string;

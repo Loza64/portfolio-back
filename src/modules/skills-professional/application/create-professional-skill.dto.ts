@@ -1,13 +1,10 @@
-import { IsNotEmpty, IsNumber, IsString, Length, Matches, Max, Min } from 'class-validator';
+import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { LocalizedText } from 'src/shared/domain/localized-text';
+import { IsLocalizedText } from 'src/shared/dto/localized-text.dto';
 
 export class CreateProfessionalSkillDto {
-  @IsNotEmpty()
-  @IsString()
-  @Length(1, 50)
-  @Matches(/^(?! )[A-Za-zÀ-ÿ0-9\s-]+$/, {
-    message: 'name debe tener entre 1 y 50 caracteres y no puede iniciar con un espacio.',
-  })
-  name!: string;
+  @IsLocalizedText('name', 1, 60)
+  name!: LocalizedText;
 
   @IsNotEmpty()
   @IsString()

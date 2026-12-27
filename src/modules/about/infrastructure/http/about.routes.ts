@@ -1,14 +1,18 @@
 import { Router } from 'express';
+import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
 import { CreateAboutDto } from 'src/modules/about/application/create-about.dto';
+import { UpdateAboutDto } from 'src/modules/about/application/update-about.dto';
 import { AboutController } from 'src/modules/about/infrastructure/http/about.controller';
 
 export const buildAboutRouter = (controller: AboutController): Router => {
   const router = Router();
 
-  router.post('/', validateDTO(CreateAboutDto), controller.create);
+  router.post('/', requireAdmin, validateDTO(CreateAboutDto), controller.create);
   router.get('/', controller.findAll);
   router.get('/:id', controller.findOne);
+  router.patch('/:id', requireAdmin, validateDTO(UpdateAboutDto), controller.update);
+  router.delete('/:id', requireAdmin, controller.remove);
 
   return router;
 };

@@ -1,10 +1,11 @@
+import { PaginationQuery, PaginationResponse } from 'src/shared/domain/pagination';
 import { TechnicalSkill } from 'src/modules/skills-technical/domain/technical-skill.entity';
-import { TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
+import { TechnicalSkillFilter, TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
 
 export class ListTechnicalSkillsUseCase {
-  constructor(private readonly skillRepository: TechnicalSkillRepository) {}
+  constructor(private readonly technicalSkillRepository: TechnicalSkillRepository) {}
 
-  execute(): Promise<TechnicalSkill[]> {
-    return this.skillRepository.findAll();
+  execute(query: PaginationQuery, filter: TechnicalSkillFilter = {}): Promise<PaginationResponse<TechnicalSkill>> {
+    return this.technicalSkillRepository.findAll(query, filter);
   }
 }

@@ -1,5 +1,7 @@
 import http from 'http';
-import app from 'src/app';
+import { createApp } from 'src/app';
+import { DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
+import { buildContainer } from 'src/composition-root';
 import { env } from 'src/shared/config/env';
 import { serverLog, errorLog } from 'src/shared/logger/logger';
 import { initSocket } from 'src/shared/realtime/websocket/socket.gateway';
@@ -9,9 +11,16 @@ const start = async (): Promise<void> => {
   try {
     await connectDatabase();
 
-    const httpServer = http.createServer(app);
+    const container = buildContainer();
+    const httpServer = http.createServer(createApp(container));
     initSocket(httpServer);
-    httpServer.listen(env.PORT, () => serverLog(`Running on http://localhost:${env.PORT}`));
+    httpServer.listen(env.PORT, () => {
+      const url = `http://localhost:${env.PORT}`;
+      serverLog(`Running on ${url}`);
+      serverLog(`Scalar on ${url}${DOCS_PATH}`);
+    });
+
+    if (env.MONGO_URI) container.cradle.orphanUploadsCleanupJob.start();
   } catch (err) {
     errorLog('No se pudo iniciar el servidor: %O', err);
     process.exit(1);

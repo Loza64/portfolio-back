@@ -3,11 +3,19 @@ import { AboutRepository } from 'src/modules/about/domain/about.repository';
 import { About } from 'src/modules/about/domain/about.entity';
 
 describe('CreateAboutUseCase', () => {
+  const input = {
+    title: { es: 'Desarrollador', en: 'Developer' },
+    description: { es: 'Descripcion de prueba.', en: 'Test description.' },
+    from: '2024-01-01',
+  };
+
   const buildRepo = (): jest.Mocked<AboutRepository> => ({
     findAll: jest.fn(),
     findById: jest.fn(),
     existsByTitle: jest.fn(),
     save: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
   });
 
   it('crea un about cuando el titulo no existe', async () => {
@@ -16,14 +24,12 @@ describe('CreateAboutUseCase', () => {
     repo.save.mockImplementation((about) => Promise.resolve(about));
 
     const useCase = new CreateAboutUseCase(repo);
-    const result = await useCase.execute({
-      date: '2024-01-01',
-      title: 'Sobre mi',
-      description: 'Descripcion de mas de diez caracteres.',
-    });
+    const result = await useCase.execute(input);
 
     expect(result).toBeInstanceOf(About);
     expect(repo.save).toHaveBeenCalledTimes(1);
+    expect(result.to).toBeNull();
+    expect(result.icon).toBe('briefcase-business');
   });
 
   it('rechaza con 409 cuando el titulo ya existe', async () => {
@@ -32,8 +38,12 @@ describe('CreateAboutUseCase', () => {
 
     const useCase = new CreateAboutUseCase(repo);
 
-    await expect(
-      useCase.execute({ date: '2024-01-01', title: 'Repetido', description: 'Descripcion valida aqui.' }),
-    ).rejects.toMatchObject({ statusCode: 409 });
+    await expect(useCase.execute(input)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('rechaza con 400 una fecha final anterior a la inicial', async () => {
+    const useCase = new CreateAboutUseCase(buildRepo());
+
+    await expect(useCase.execute({ ...input, to: '2023-12-01' })).rejects.toMatchObject({ statusCode: 400 });
   });
 });

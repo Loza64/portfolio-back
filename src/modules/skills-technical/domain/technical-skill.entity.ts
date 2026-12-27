@@ -1,15 +1,13 @@
-export interface SkillImage {
-  url: string;
-  publicId: string;
-}
+import { Category } from 'src/modules/categories/domain/category.entity';
+import { Upload } from 'src/modules/uploads/domain/upload.entity';
 
 export class TechnicalSkill {
   constructor(
     public readonly id: string,
     public readonly name: string,
-    public readonly type: string,
-    public readonly percentage: number,
-    public readonly image: SkillImage,
+    public readonly image: Upload | null,
+    public readonly category: Category | null,
+    public readonly percentage: number | null = null,
     public readonly createdAt: Date = new Date(),
   ) {}
 
@@ -17,9 +15,9 @@ export class TechnicalSkill {
     return {
       id: this.id,
       name: this.name,
-      type: this.type,
+      image: this.image?.toPublic() ?? null,
+      category: this.category?.toPublic() ?? null,
       percentage: this.percentage,
-      image: this.image,
       createdAt: this.createdAt,
     };
   }

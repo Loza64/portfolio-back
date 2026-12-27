@@ -3,10 +3,10 @@ import { TechnicalSkill } from 'src/modules/skills-technical/domain/technical-sk
 import { TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
 
 export class GetTechnicalSkillUseCase {
-  constructor(private readonly skillRepository: TechnicalSkillRepository) {}
+  constructor(private readonly technicalSkillRepository: TechnicalSkillRepository) {}
 
   async execute(id: string): Promise<TechnicalSkill> {
-    const skill = await this.skillRepository.findById(id);
+    const skill = await this.technicalSkillRepository.findById(id);
 
     if (!skill) {
       throw new AppError('Habilidad tecnica no encontrada', 404);

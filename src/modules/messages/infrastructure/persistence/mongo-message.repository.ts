@@ -4,7 +4,7 @@ import { MessageModel, MessageDocument } from 'src/modules/messages/infrastructu
 
 const toDomain = (doc: MessageDocument): ContactMessage =>
   new ContactMessage(
-    doc.id as string,
+    String(doc._id),
     doc.firstName,
     doc.lastName,
     doc.phone,

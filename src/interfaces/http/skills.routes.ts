@@ -6,8 +6,8 @@ import { buildProfessionalSkillRouter } from 'src/modules/skills-professional/in
 export const buildSkillsRouter = (container: Container): Router => {
   const router = Router();
 
-  router.use('/technical', buildTechnicalSkillRouter(container.technicalSkillController));
-  router.use('/professional', buildProfessionalSkillRouter(container.professionalSkillController));
+  router.use('/technical', buildTechnicalSkillRouter(container.cradle.technicalSkillController));
+  router.use('/professional', buildProfessionalSkillRouter(container.cradle.professionalSkillController));
 
   return router;
 };

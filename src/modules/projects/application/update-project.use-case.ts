@@ -1,0 +1,34 @@
+import { AppError } from 'src/shared/errors/AppError';
+import { ensureValidPeriod } from 'src/shared/domain/period';
+import { AboutRepository } from 'src/modules/about/domain/about.repository';
+import { findExperience } from 'src/modules/projects/application/find-experience';
+import { UploadService } from 'src/modules/uploads/application/upload.service';
+import { Project } from 'src/modules/projects/domain/project.entity';
+import { ProjectRepository } from 'src/modules/projects/domain/project.repository';
+import { UpdateProjectDto } from 'src/modules/projects/application/update-project.dto';
+
+export class UpdateProjectUseCase {
+  constructor(
+    private readonly projectRepository: ProjectRepository,
+    private readonly uploadService: UploadService,
+    private readonly aboutRepository: AboutRepository,
+  ) {}
+
+  async execute(id: string, input: UpdateProjectDto): Promise<Project> {
+    const current = await this.projectRepository.findById(id);
+    if (!current) throw new AppError('Proyecto no encontrado', 404);
+
+    ensureValidPeriod(input.from ?? current.from, input.to === undefined ? current.to : input.to);
+
+    const { image, experience, ...changes } = input;
+    const project = await this.projectRepository.update(id, {
+      ...changes,
+      ...(image && { image: await this.uploadService.getForAttach(image.id) }),
+      ...(experience !== undefined && {
+        experience: experience && (await findExperience(this.aboutRepository, experience.id)),
+      }),
+    });
+    if (!project) throw new AppError('Proyecto no encontrado', 404);
+    return project;
+  }
+}

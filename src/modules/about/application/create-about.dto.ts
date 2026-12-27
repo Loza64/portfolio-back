@@ -1,24 +1,26 @@
-import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
+import { IsOptional, IsString, Length, Matches } from 'class-validator';
+import { LocalizedText } from 'src/shared/domain/localized-text';
+import { IsLocalizedText } from 'src/shared/dto/localized-text.dto';
+import { IsPeriodEnd, IsPeriodStart } from 'src/shared/dto/period.dto';
+
+const ICON = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export class CreateAboutDto {
-  @IsString()
-  @IsNotEmpty()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date debe tener el formato YYYY-MM-DD.' })
-  date!: string;
+  @IsLocalizedText('title', 5, 120)
+  title!: LocalizedText;
 
-  @IsString()
-  @IsNotEmpty()
-  @Length(5, 50)
-  @Matches(/^(?! )[A-Za-zÀ-ÿ0-9\s-]+$/, {
-    message: 'title debe tener entre 5 y 50 caracteres y no puede iniciar con un espacio.',
-  })
-  title!: string;
+  @IsLocalizedText('description', 10, 1000)
+  description!: LocalizedText;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @Length(10, 500)
-  @Matches(/^[A-Za-zÀ-ÿ0-9\s.,!()-]+$/, {
-    message: 'description debe tener entre 10 y 500 caracteres y solo puede incluir letras, numeros y puntuacion basica.',
-  })
-  description!: string;
+  @Length(1, 50)
+  @Matches(ICON, { message: 'icon debe ser un nombre de icono de Lucide, por ejemplo graduation-cap.' })
+  icon?: string;
+
+  @IsPeriodStart()
+  from!: string;
+
+  @IsPeriodEnd()
+  to?: string | null;
 }

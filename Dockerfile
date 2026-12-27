@@ -17,7 +17,8 @@ RUN pnpm build
 
 FROM node:22-alpine AS runner
 
-ENV NODE_ENV=production
+ENV NODE_ENV=production 
+ENV PORT=8080
 
 RUN addgroup -S nodejs && adduser -S nodets -G nodejs
 WORKDIR /app
@@ -27,6 +28,6 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 
 USER nodets
-EXPOSE 4000
+EXPOSE $PORT
 
 CMD ["node", "build/index"]

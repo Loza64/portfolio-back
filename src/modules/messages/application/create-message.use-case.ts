@@ -22,8 +22,6 @@ export class CreateMessageUseCase {
 
     const saved = await this.messageRepository.save(message);
 
-    // El correo es una notificacion secundaria: si falla, no debe tumbar
-    // la creacion del mensaje (que ya quedo persistido).
     try {
       await this.mailSender.sendContactNotification(saved);
     } catch (err) {
