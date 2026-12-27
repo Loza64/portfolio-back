@@ -13,7 +13,3 @@ export const connectDatabase = async (): Promise<void> => {
   await mongoose.connect(env.MONGO_URI);
   databaseLog('Conectado a MongoDB');
 };
-
-export const disconnectDatabase = async (): Promise<void> => {
-  await mongoose.disconnect();
-};

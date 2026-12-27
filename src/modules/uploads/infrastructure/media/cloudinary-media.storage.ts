@@ -27,7 +27,7 @@ const toError = (raw: CloudinaryError & { error?: CloudinaryError }, action: str
     : new Error(`Cloudinary no pudo ${action} (${code ?? 'sin código'}): ${message || 'sin detalle'}`);
 };
 
-export const toStoredMedia = (r: UploadApiResponse): StoredMedia => ({
+const toStoredMedia = (r: UploadApiResponse): StoredMedia => ({
   publicId: r.public_id,
   url: r.url ?? '',
   secureUrl: r.secure_url ?? '',

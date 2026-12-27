@@ -28,7 +28,6 @@ describe('app', () => {
     ['get', '/api/uploads'],
     ['delete', `/api/uploads/${id}`],
     ['get', '/api/health/circuit-breakers'],
-    ['get', '/api/notifications/notify'],
     ...['/api/about', '/api/projects', '/api/skills/technical', '/api/skills/professional', '/api/services', '/api/categories'].flatMap(
       (path): ['post' | 'patch' | 'delete', string][] => [
         ['post', path],

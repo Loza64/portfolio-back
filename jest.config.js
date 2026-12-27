@@ -7,6 +7,6 @@ module.exports = {
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/$1',
   },
-  collectCoverageFrom: ['**/*.ts', '!**/*.spec.ts', '!@types/**'],
+  collectCoverageFrom: ['**/*.ts', '!**/*.spec.ts'],
   coverageDirectory: '../coverage',
 };

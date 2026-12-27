@@ -12,5 +12,3 @@ export interface AboutRepository {
   update(id: string, changes: AboutChanges): Promise<About | null>;
   delete(id: string): Promise<boolean>;
 }
-
-export const ABOUT_REPOSITORY = Symbol('ABOUT_REPOSITORY');

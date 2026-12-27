@@ -15,11 +15,6 @@ const toDomain = (doc: MessageDocument): ContactMessage =>
   );
 
 export class MongoMessageRepository implements MessageRepository {
-  async findAll(): Promise<ContactMessage[]> {
-    const docs = await MessageModel.find().sort({ createdAt: -1 });
-    return docs.map(toDomain);
-  }
-
   async save(message: ContactMessage): Promise<ContactMessage> {
     const doc = await MessageModel.create({
       firstName: message.firstName,

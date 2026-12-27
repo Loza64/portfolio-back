@@ -11,5 +11,3 @@ export interface ProjectRepository {
   update(id: string, changes: ProjectChanges): Promise<Project | null>;
   delete(id: string): Promise<boolean>;
 }
-
-export const PROJECT_REPOSITORY = Symbol('PROJECT_REPOSITORY');

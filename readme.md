@@ -8,15 +8,15 @@ Mercado Libre, Nubank, Rappi, etc. para desacoplar la lógica de negocio del fra
 
 ```
 src/modules/<modulo>/
-├── domain/           # Entidades + interfaces (puertos). No importa nada de express/socket.io/db.
+├── domain/           # Entidades + interfaces (puertos). No importa nada de express ni de la db.
 ├── application/       # Casos de uso (Use Cases). Orquesta el dominio. No sabe de HTTP.
-└── infrastructure/    # Adaptadores concretos: controllers HTTP, rutas, persistencia, websockets.
+└── infrastructure/    # Adaptadores concretos: controllers HTTP, rutas y persistencia.
     ├── http/
-    └── persistence/ (o websocket/)
+    └── persistence/
 ```
 
 **Regla de dependencia**: `infrastructure` depende de `application`, que depende de `domain`.
-Nunca al revés. El dominio no sabe que existe Express, Socket.io o TypeORM.
+Nunca al revés. El dominio no sabe que existe Express ni Mongoose.
 
 ## Por qué esto y no carpetas por tipo de archivo
 
@@ -24,8 +24,8 @@ La versión anterior organizaba las rutas por verbo HTTP (`get.route.ts`, `post.
 lo cual mezcla infraestructura con features y no escala: para entender "todo lo relacionado a
 usuarios" tenías que saltar entre 5 carpetas distintas.
 
-Ahora cada **módulo es autocontenido** (`modules/user`, `modules/file-upload`,
-`modules/notification`) y las rutas HTTP quedan organizadas por **recurso**, como en cualquier
+Ahora cada **módulo es autocontenido** (`modules/projects`, `modules/uploads`,
+`modules/messages`) y las rutas HTTP quedan organizadas por **recurso**, como en cualquier
 REST API seria:
 
 ```http
@@ -38,22 +38,21 @@ POST   /api/uploads
 ## Use Cases: el corazón de la arquitectura
 
 Cada acción de negocio es una clase con un solo método público `execute()`, con nombre de
-negocio (`CreateUserUseCase`, `NotifyAllUseCase`). No reciben `req`/`res`, reciben datos ya
+negocio (`CreateProjectUseCase`, `CreateMessageUseCase`). No reciben `req`/`res`, reciben datos ya
 parseados, y no dependen de implementaciones concretas — dependen de **interfaces (puertos)**,
-por ejemplo `UserRepository` o `NotificationPublisher`.
+por ejemplo `ProjectRepository` o `MailSender`.
 
 Esto significa que puedes testear TODA la lógica de negocio sin levantar Express ni una base de
-datos real (ver `create-user.use-case.spec.ts`, que solo mockea el puerto del repositorio).
+datos real (ver `create-message.use-case.spec.ts`, que solo mockea los puertos).
 
 ## Ports & Adapters (Inversión de Dependencias)
 
-- **Puerto** = interfaz definida en `domain/` (ej. `UserRepository`, `NotificationPublisher`).
-- **Adaptador** = implementación concreta en `infrastructure/` (ej. `InMemoryUserRepository`,
-  `SocketNotificationPublisher`).
+- **Puerto** = interfaz definida en `domain/` (ej. `MessageRepository`, `MailSender`).
+- **Adaptador** = implementación concreta en `infrastructure/` (ej. `MongoMessageRepository`,
+  `BrevoMailSender`).
 
-Hoy `UserRepository` está implementado en memoria (`InMemoryUserRepository`) como placeholder.
-El día que conectes una base de datos real, creas `TypeOrmUserRepository implements UserRepository`
-y cambias UNA línea en `composition-root.ts`. Ni el use case ni el controller se enteran.
+Para cambiar de proveedor de correo, por ejemplo, se crea otra clase que implemente `MailSender` y se cambia
+`composition-root.ts`. Ni el use case ni el controller se enteran.
 
 ## Composition Root
 
@@ -229,7 +228,6 @@ Leer el contenido y enviar mensajes es público. Todo lo demás (`POST`, `PATCH`
 - **dotenv**: variables de entorno (`src/shared/config/env.ts`)
 - **debug**: logging modular (`src/shared/logger/logger.ts`)
 - **class-validator** / **class-transformer**: DTOs de entrada (uno por módulo, en `application/`)
-- **socket.io**: tiempo real (módulo `notification`)
 - **jest** + **supertest** + **ts-jest**: tests unitarios y de integración
 
 ### crear un archivo .env
@@ -244,42 +242,11 @@ ORIGIN=http://localhost:12312
 NODE_ENV=development
 ```
 
-### Capacidades transversales (ej. WebSockets) compartidas entre módulos
-
-`src/shared/realtime/` contiene el puerto `NotificationPublisher` y su adaptador
-`SocketNotificationPublisher` (socket.io). Es transversal, no pertenece a un módulo de negocio,
-así que vive en `shared/` — igual que el logger o `AppError`.
-
-Cualquier módulo puede usar salas de socket.io inyectando ese mismo puerto, sin importar nada
-de otro módulo de negocio. Ejemplo real en `modules/product`:
-
-```ts
-// modules/product/application/notify-product-updated.use-case.ts
-export class NotifyProductUpdatedUseCase {
-  constructor(private readonly publisher: NotificationPublisher) {}
-
-  execute(productId: string, changes: Record<string, unknown>): void {
-    this.publisher.emitToRoom(`product:${productId}`, JSON.stringify({ productId, changes }));
-  }
-}
-```
-
-En `composition-root.ts` se crea **una sola instancia** de `SocketNotificationPublisher` y se
-inyecta tanto en `notification` como en `product` (y en cualquier módulo futuro). El cliente se
-suscribe igual que siempre, con el evento `join_room` ya definido en el gateway:
-
-```js
-socket.emit('join_room', 'product:q32312332', (ok) => console.log('joined?', ok));
-socket.on('room_message', (payload) => console.log(payload));
-```
-
-`PATCH /api/products/:id` dispara el use case de ejemplo y emite a la sala `product:<id>`.
-
 ### Cómo agregar un módulo nuevo (ej. "product")
 
 1. `domain/product.entity.ts` + `domain/product.repository.ts` (interfaz)
 2. `application/create-product.dto.ts` + `application/create-product.use-case.ts`
-3. `infrastructure/persistence/in-memory-product.repository.ts` (o el adaptador real)
+3. `infrastructure/persistence/mongo-product.repository.ts`
 4. `infrastructure/http/product.controller.ts` + `product.routes.ts`
 5. Registrar en `composition-root.ts` y en `interfaces/http/routes.ts`
 
@@ -287,10 +254,9 @@ socket.on('room_message', (payload) => console.log(payload));
 
 `*.spec.ts` vive junto al archivo que prueba. Hay tres niveles de ejemplo:
 
-- **Unitario de use case** (`create-user.use-case.spec.ts`): mockea el puerto del repositorio,
+- **Unitario de use case** (`create-message.use-case.spec.ts`): mockea los puertos,
   cero HTTP, cero Express.
-- **Unitario de controller** (`user.controller.spec.ts`): mockea el use case, prueba solo la
-  traducción HTTP.
+- **Unitario de adaptador** (`brevo-mail.sender.spec.ts`): prueba lo que se envía al servicio externo.
 - **Integración** (`app.spec.ts`): levanta la app real con `supertest` y golpea las rutas.
 
 ```bash

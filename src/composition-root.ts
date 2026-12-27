@@ -60,10 +60,6 @@ import { BrevoMailSender } from 'src/shared/infrastructure/mail/sender/brevo-mai
 import { CreateMessageUseCase } from 'src/modules/messages/application/create-message.use-case';
 import { MessageController } from 'src/modules/messages/infrastructure/http/message.controller';
 
-import { SocketNotificationPublisher } from 'src/shared/realtime/websocket/socket-notification.publisher';
-import { NotifyAllUseCase } from 'src/modules/notification/application/notify-all.use-case';
-import { NotificationController } from 'src/modules/notification/infrastructure/http/notification.controller';
-
 export interface Cradle {
   uploadRepository: MongoUploadRepository;
   mediaStorage: CloudinaryMediaStorage;
@@ -125,10 +121,6 @@ export interface Cradle {
   mailSender: BrevoMailSender;
   createMessageUseCase: CreateMessageUseCase;
   messageController: MessageController;
-
-  publisher: SocketNotificationPublisher;
-  notifyAllUseCase: NotifyAllUseCase;
-  notificationController: NotificationController;
 
   folder: string;
 }
@@ -202,10 +194,6 @@ export const buildContainer = (): Container => {
     mailSender: asClass(BrevoMailSender, { lifetime: Lifetime.SINGLETON }),
     createMessageUseCase: asClass(CreateMessageUseCase, { lifetime: Lifetime.SINGLETON }),
     messageController: asClass(MessageController, { lifetime: Lifetime.SINGLETON }),
-
-    publisher: asClass(SocketNotificationPublisher, { lifetime: Lifetime.SINGLETON }),
-    notifyAllUseCase: asClass(NotifyAllUseCase, { lifetime: Lifetime.SINGLETON }),
-    notificationController: asClass(NotificationController, { lifetime: Lifetime.SINGLETON }),
 
     folder: asValue(env.CLOUDINARY_FOLDER),
   });

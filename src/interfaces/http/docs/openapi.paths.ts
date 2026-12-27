@@ -312,26 +312,6 @@ export const paths: Json = {
       },
     },
   },
-  '/api/notifications/notify': {
-    get: {
-      tags: ['Sistema'],
-      operationId: 'notify',
-      summary: 'Enviar una notificación de prueba',
-      description: 'Emite un mensaje por Socket.IO a todos los clientes conectados.',
-      ...ADMIN,
-      responses: {
-        200: ok(
-          'Enviada.',
-          {
-            type: 'object',
-            required: ['status', 'message'],
-            properties: { status: { type: 'integer' }, message: { type: 'string' } },
-          },
-          { status: 200, message: 'Notificación enviada' },
-        ),
-      },
-    },
-  },
 };
 
 export const parameters: Json = {

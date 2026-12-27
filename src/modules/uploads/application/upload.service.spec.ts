@@ -41,9 +41,6 @@ class InMemoryUploads implements UploadRepository {
     const row = this.rows.get(id);
     return row && !row.data.deletedAt ? row : null;
   }
-  async findByPublicId() {
-    return null;
-  }
   async findAll({ page, pageSize }: PaginationQuery) {
     const data = [...this.rows.values()];
     return { data, pagination: { total: data.length, page, pageSize, nextCursor: '', pageCount: 1 } };

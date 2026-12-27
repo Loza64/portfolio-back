@@ -1,6 +1,6 @@
 export const MAX_FILES_PER_REQUEST = 10;
 export const MAX_FILE_SIZE_MB = 10;
-export const DEFAULT_TAG = 'general';
+const DEFAULT_TAG = 'general';
 
 export const ALLOWED_IMAGE_TYPES: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpeg',

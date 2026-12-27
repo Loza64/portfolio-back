@@ -16,5 +16,3 @@ export interface TechnicalSkillRepository {
   update(id: string, changes: TechnicalSkillChanges): Promise<TechnicalSkill | null>;
   delete(id: string): Promise<boolean>;
 }
-
-export const TECHNICAL_SKILL_REPOSITORY = Symbol('TECHNICAL_SKILL_REPOSITORY');

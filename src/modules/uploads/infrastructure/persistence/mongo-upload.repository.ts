@@ -20,11 +20,6 @@ export class MongoUploadRepository implements UploadRepository {
     return doc ? toUpload(doc) : null;
   }
 
-  async findByPublicId(publicId: string): Promise<Upload | null> {
-    const doc = await UploadModel.findOne({ publicId, deletedAt: null }).lean<UploadDocument>();
-    return doc ? toUpload(doc) : null;
-  }
-
   findAll(query: PaginationQuery): Promise<PaginationResponse<Upload>> {
     return paginate(UploadModel, query, toUpload, { filter: { deletedAt: null } });
   }

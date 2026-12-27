@@ -9,10 +9,6 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "skipLibCheck": true,
-    "typeRoots": [
-      "./src/@types",
-      "./node_modules/@types"
-    ],
     "baseUrl": "./",
     "paths": {
       "src/*": [

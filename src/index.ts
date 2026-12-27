@@ -1,10 +1,8 @@
-import http from 'http';
 import { createApp } from 'src/app';
 import { areDocsEnabled, DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
 import { buildContainer } from 'src/composition-root';
 import { env } from 'src/shared/config/env';
 import { serverLog, errorLog } from 'src/shared/logger/logger';
-import { initSocket } from 'src/shared/realtime/websocket/socket.gateway';
 import { connectDatabase } from 'src/shared/infrastructure/database/mongoose.connection';
 
 const start = async (): Promise<void> => {
@@ -12,9 +10,8 @@ const start = async (): Promise<void> => {
     await connectDatabase();
 
     const container = buildContainer();
-    const httpServer = http.createServer(createApp(container));
-    initSocket(httpServer);
-    httpServer.listen(env.PORT, () => {
+    createApp(container).listen(env.PORT, (error) => {
+      if (error) throw error;
       const url = `http://localhost:${env.PORT}`;
       serverLog(`Running on ${url}`);
       if (areDocsEnabled()) serverLog(`Scalar on ${url}${DOCS_PATH}`);

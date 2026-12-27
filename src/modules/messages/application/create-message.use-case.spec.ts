@@ -11,7 +11,6 @@ describe('CreateMessageUseCase', () => {
     message: 'Este es un mensaje de prueba con suficiente longitud.',
   };
   const repo = (): jest.Mocked<MessageRepository> => ({
-    findAll: jest.fn(),
     save: jest.fn().mockImplementation((m) => Promise.resolve(m)),
   });
   const mails = (): jest.Mocked<MailSender> => ({

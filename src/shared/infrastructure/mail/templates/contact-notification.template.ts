@@ -7,7 +7,7 @@ const LOCAL_PHONE_LENGTH = 8;
 const formatDate = (date: Date): string =>
   new Intl.DateTimeFormat('es-SV', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/El_Salvador' }).format(date);
 
-export const whatsappUrl = (phone: string): string => {
+const whatsappUrl = (phone: string): string => {
   const digits = phone.replace(/\D/g, '');
   return `https://wa.me/${digits.length === LOCAL_PHONE_LENGTH ? `503${digits}` : digits}`;
 };

@@ -12,5 +12,3 @@ export interface ProfessionalSkillRepository {
   update(id: string, changes: ProfessionalSkillChanges): Promise<ProfessionalSkill | null>;
   delete(id: string): Promise<boolean>;
 }
-
-export const PROFESSIONAL_SKILL_REPOSITORY = Symbol('PROFESSIONAL_SKILL_REPOSITORY');
