@@ -1,7 +1,7 @@
 import { Cron } from 'croner';
 import { env } from 'src/shared/config/env';
 import { errorLog, serverLog } from 'src/shared/logger/logger';
-import { UploadService } from 'src/modules/uploads/application/upload.service';
+import { UploadService } from 'src/modules/uploads/application/services/upload.service';
 
 export class OrphanUploadsCleanupJob {
   constructor(private readonly uploadService: UploadService) {}

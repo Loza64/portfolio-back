@@ -3,11 +3,10 @@ import { paginate } from 'src/shared/infrastructure/database/paginate';
 import { TechnicalSkill } from 'src/modules/skills-technical/domain/technical-skill.entity';
 import { TechnicalSkillChanges, TechnicalSkillFilter, TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
 import { TechnicalSkillModel, TechnicalSkillDocument } from 'src/modules/skills-technical/infrastructure/persistence/technical-skill.schema';
-import { Upload } from 'src/modules/uploads/domain/upload.entity';
-import { toUpload } from 'src/modules/uploads/infrastructure/persistence/mongo-upload.repository';
+import { toImage } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
 import { UploadDocument } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 import { CategoryDocument } from 'src/modules/categories/infrastructure/persistence/category.schema';
-import { toCategory } from 'src/modules/categories/infrastructure/persistence/mongo-category.repository';
+import { toCategory } from 'src/modules/categories/infrastructure/persistence/category.mapper';
 
 type Populated = Omit<TechnicalSkillDocument, 'categoryId' | 'imageId'> & {
   categoryId?: CategoryDocument | null;
@@ -15,11 +14,6 @@ type Populated = Omit<TechnicalSkillDocument, 'categoryId' | 'imageId'> & {
 };
 
 const RELATIONS = [{ path: 'imageId' }, { path: 'categoryId' }];
-
-const toImage = (doc: Populated): Upload | null => {
-  if (doc.imageId) return toUpload(doc.imageId);
-  return doc.image?.url ? Upload.fromLegacy(doc.image, doc.createdAt) : null;
-};
 
 const toDomain = (doc: Populated): TechnicalSkill =>
   new TechnicalSkill(
@@ -36,7 +30,7 @@ export class MongoTechnicalSkillRepository implements TechnicalSkillRepository {
     query: PaginationQuery,
     { categoryId }: TechnicalSkillFilter = {},
   ): Promise<PaginationResponse<TechnicalSkill>> {
-    return paginate(TechnicalSkillModel, query, (doc) => toDomain(doc as unknown as Populated), {
+    return paginate(TechnicalSkillModel, query, toDomain, {
       filter: categoryId ? { categoryId } : {},
       populate: RELATIONS,
     });

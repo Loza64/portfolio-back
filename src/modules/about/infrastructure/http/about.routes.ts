@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
-import { CreateAboutDto } from 'src/modules/about/application/create-about.dto';
-import { UpdateAboutDto } from 'src/modules/about/application/update-about.dto';
+import { CreateAboutDto } from 'src/modules/about/application/dto/create-about.dto';
+import { UpdateAboutDto } from 'src/modules/about/application/dto/update-about.dto';
 import { AboutController } from 'src/modules/about/infrastructure/http/about.controller';
 
 export const buildAboutRouter = (controller: AboutController): Router => {

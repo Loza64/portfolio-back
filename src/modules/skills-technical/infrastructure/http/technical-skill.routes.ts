@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
-import { CreateTechnicalSkillDto } from 'src/modules/skills-technical/application/create-technical-skill.dto';
-import { UpdateTechnicalSkillDto } from 'src/modules/skills-technical/application/update-technical-skill.dto';
+import { CreateTechnicalSkillDto } from 'src/modules/skills-technical/application/dto/create-technical-skill.dto';
+import { UpdateTechnicalSkillDto } from 'src/modules/skills-technical/application/dto/update-technical-skill.dto';
 import { TechnicalSkillController } from 'src/modules/skills-technical/infrastructure/http/technical-skill.controller';
 
 export const buildTechnicalSkillRouter = (controller: TechnicalSkillController): Router => {

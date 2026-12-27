@@ -1,6 +1,7 @@
 export interface PaginationQuery {
   page: number;
   pageSize: number;
+  nextCursor?: string;
 }
 
 export interface Pagination {

@@ -304,7 +304,7 @@ export const schemas: Record<string, Schema> = {
       total: count('Total de registros.'),
       page: count('Página actual.'),
       pageSize: count('Registros por página.'),
-      nextCursor: { type: 'string', description: 'Número de la página siguiente, o vacío si es la última.' },
+      nextCursor: { type: 'string', description: 'Id del último registro de esta página. Se envía como `nextCursor` para traer la siguiente. Vacío si es la última.' },
       pageCount: count('Total de páginas.'),
     },
   },

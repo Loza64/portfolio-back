@@ -1,14 +1,24 @@
 import CircuitBreaker from 'opossum';
 import { env } from 'src/shared/config/env';
-import { AppError } from 'src/shared/errors/AppError';
+import { AppError } from 'src/shared/domain/app-error';
 import { errorLog } from 'src/shared/logger/logger';
 
 const UNAVAILABLE_MESSAGE =
   'El servicio de almacenamiento de imágenes no está disponible en este momento. Intenta de nuevo en unos segundos.';
 
-const isClientError = (err: unknown): boolean => err instanceof AppError && err.statusCode < 500;
+const isClientError = (err: unknown): boolean => err instanceof AppError && err.kind !== 'unavailable';
 
-const breakers = new Map<string, CircuitBreaker>();
+const statusOf = <A extends unknown[], R>(name: string, breaker: CircuitBreaker<A, R>) => {
+  const { fires, successes, failures, rejects, timeouts, latencyMean } = breaker.stats;
+  return {
+    name,
+    state: breaker.halfOpen ? 'halfOpen' : breaker.opened ? 'open' : 'closed',
+    enabled: breaker.enabled,
+    stats: { fires, successes, failures, rejects, timeouts, latencyMeanMs: latencyMean },
+  };
+};
+
+const breakers = new Map<string, () => ReturnType<typeof statusOf>>();
 
 export const protect = <A extends unknown[], R>(
   name: string,
@@ -27,7 +37,7 @@ export const protect = <A extends unknown[], R>(
   breaker.on('open', () => errorLog('[%s] OPEN: cortando llamadas', name));
   breaker.on('halfOpen', () => errorLog('[%s] HALF-OPEN: probando con la siguiente llamada', name));
   breaker.on('close', () => errorLog('[%s] CLOSED: llamadas normales de nuevo', name));
-  breakers.set(name, breaker as unknown as CircuitBreaker);
+  breakers.set(name, () => statusOf(name, breaker));
 
   return async (...args: A): Promise<R> => {
     try {
@@ -35,20 +45,10 @@ export const protect = <A extends unknown[], R>(
     } catch (err) {
       if (isClientError(err)) throw err;
       errorLog('[%s] llamada fallida: %O', name, err);
-      throw new AppError(UNAVAILABLE_MESSAGE, 503);
+      throw new AppError('unavailable', UNAVAILABLE_MESSAGE);
     }
   };
 };
 
 export const getCircuitBreakersStatus = () =>
-  [...breakers.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, breaker]) => {
-      const { fires, successes, failures, rejects, timeouts, latencyMean } = breaker.stats;
-      return {
-        name,
-        state: breaker.halfOpen ? 'halfOpen' : breaker.opened ? 'open' : 'closed',
-        enabled: breaker.enabled,
-        stats: { fires, successes, failures, rejects, timeouts, latencyMeanMs: latencyMean },
-      };
-    });
+  [...breakers.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, getStatus]) => getStatus());

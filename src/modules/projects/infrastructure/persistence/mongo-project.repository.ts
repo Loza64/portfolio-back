@@ -4,8 +4,7 @@ import { LocalizedText, toLocalizedText } from 'src/shared/domain/localized-text
 import { Project } from 'src/modules/projects/domain/project.entity';
 import { ProjectChanges, ProjectRepository } from 'src/modules/projects/domain/project.repository';
 import { ProjectModel, ProjectDocument } from 'src/modules/projects/infrastructure/persistence/project.schema';
-import { Upload } from 'src/modules/uploads/domain/upload.entity';
-import { toUpload } from 'src/modules/uploads/infrastructure/persistence/mongo-upload.repository';
+import { toImage } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
 import { UploadDocument } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 
 type Populated = Omit<ProjectDocument, 'imageId' | 'experienceId'> & {
@@ -14,11 +13,6 @@ type Populated = Omit<ProjectDocument, 'imageId' | 'experienceId'> & {
 };
 
 const RELATIONS = [{ path: 'imageId' }, { path: 'experienceId', select: 'title' }];
-
-const toImage = (doc: Populated): Upload | null => {
-  if (doc.imageId) return toUpload(doc.imageId);
-  return doc.image?.url ? Upload.fromLegacy(doc.image, doc.createdAt) : null;
-};
 
 const toDomain = (doc: Populated): Project =>
   new Project(
@@ -35,7 +29,7 @@ const toDomain = (doc: Populated): Project =>
 
 export class MongoProjectRepository implements ProjectRepository {
   findAll(query: PaginationQuery): Promise<PaginationResponse<Project>> {
-    return paginate(ProjectModel, query, (doc) => toDomain(doc as unknown as Populated), { populate: RELATIONS });
+    return paginate(ProjectModel, query, toDomain, { populate: RELATIONS });
   }
 
   async findById(id: string): Promise<Project | null> {

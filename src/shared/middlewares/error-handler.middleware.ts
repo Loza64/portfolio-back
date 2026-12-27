@@ -1,10 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
 import { MulterError } from 'multer';
 import mongoose from 'mongoose';
-import { AppError } from 'src/shared/errors/AppError';
+import { AppError, ErrorKind } from 'src/shared/domain/app-error';
 import { defaultMessage, ErrorMessage, toFieldMessages } from 'src/shared/errors/error-message';
 import { errorLog } from 'src/shared/logger/logger';
+import { toRecord } from 'src/shared/utils/to-record.util';
 import { env } from 'src/shared/config/env';
+
+const STATUS: Record<ErrorKind, number> = {
+  invalid: 400,
+  unauthorized: 401,
+  notFound: 404,
+  conflict: 409,
+  unavailable: 503,
+};
 
 const MULTER_MESSAGES: Partial<Record<MulterError['code'], [number, string]>> = {
   LIMIT_FILE_SIZE: [413, 'La imagen supera el tamaño máximo permitido.'],
@@ -12,26 +21,31 @@ const MULTER_MESSAGES: Partial<Record<MulterError['code'], [number, string]>> = 
   LIMIT_UNEXPECTED_FILE: [400, "Campo de archivo inesperado o demasiadas imágenes: usa 'file' (una) o 'files' (varias)."],
 };
 
-const isAppErrorList = (err: unknown): err is AggregateError & { errors: AppError[] } =>
-  err instanceof AggregateError && err.errors.length > 0 && err.errors.every((e) => e instanceof AppError);
+const appErrorsOf = (err: unknown): AppError[] => {
+  const errors: unknown[] = err instanceof AggregateError ? err.errors : [];
+  const known = errors.filter((e) => e instanceof AppError);
+  return known.length === errors.length ? known : [];
+};
 
 const toClientError = (err: unknown): [number, ErrorMessage] | null => {
-  if (err instanceof AppError) return [err.statusCode, err.message];
-  if (isAppErrorList(err)) return [err.errors[0].statusCode, err.errors.map((e) => e.message)];
+  if (err instanceof AppError) return [STATUS[err.kind], err.message];
+
+  const [first, ...rest] = appErrorsOf(err);
+  if (first) return [STATUS[first.kind], [first, ...rest].map((e) => e.message)];
   if (err instanceof MulterError) return MULTER_MESSAGES[err.code] ?? [400, defaultMessage(400)];
   if (err instanceof mongoose.Error.CastError) return [400, `Valor inválido para ${err.path}.`];
   if (err instanceof mongoose.Error.ValidationError) {
     return [400, toFieldMessages(Object.fromEntries(Object.keys(err.errors).map((field) => [field, ['Valor inválido.']])))];
   }
-  if ((err as { code?: unknown })?.code === 11000) return [409, 'Ya existe un registro con ese valor.'];
 
-  const { status, expose } = (err ?? {}) as { status?: number; expose?: boolean };
-  if (expose && status && status >= 400 && status < 500) return [status, defaultMessage(status)];
+  const { code, status, expose } = toRecord(err);
+  if (code === 11000) return [409, 'Ya existe un registro con ese valor.'];
+  if (expose && typeof status === 'number' && status >= 400 && status < 500) return [status, defaultMessage(status)];
   return null;
 };
 
 export const notFoundHandler = (_req: Request, _res: Response, next: NextFunction): void =>
-  next(new AppError(defaultMessage(404), 404));
+  next(new AppError('notFound', defaultMessage(404)));
 
 export const errorHandler = (
   err: unknown,

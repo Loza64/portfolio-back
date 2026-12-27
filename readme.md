@@ -9,7 +9,11 @@ Mercado Libre, Nubank, Rappi, etc. para desacoplar la lógica de negocio del fra
 ```
 src/modules/<modulo>/
 ├── domain/           # Entidades + interfaces (puertos). No importa nada de express ni de la db.
-├── application/       # Casos de uso (Use Cases). Orquesta el dominio. No sabe de HTTP.
+├── application/       # Orquesta el dominio. No sabe de HTTP.
+│   ├── dto/           # Datos de entrada y su validación
+│   ├── use-cases/     # Una acción de negocio por archivo
+│   ├── services/      # Lógica que usan varios módulos (solo en uploads)
+│   └── helpers/       # Funciones de apoyo de los casos de uso
 └── infrastructure/    # Adaptadores concretos: controllers HTTP, rutas y persistencia.
     ├── http/
     └── persistence/
@@ -17,6 +21,13 @@ src/modules/<modulo>/
 
 **Regla de dependencia**: `infrastructure` depende de `application`, que depende de `domain`.
 Nunca al revés. El dominio no sabe que existe Express ni Mongoose.
+
+`pnpm run lint` comprueba estas reglas y falla si se rompen:
+
+- `domain` solo importa otros archivos de `domain`, sin librerías.
+- `application` no importa `infrastructure`, configuración ni librerías de HTTP o base de datos.
+- `shared` no importa ningún módulo.
+- No se permiten conversiones de tipo con `as` (sí `as const`), salvo en las pruebas.
 
 ## Por qué esto y no carpetas por tipo de archivo
 
@@ -117,8 +128,14 @@ GET /api/projects?page=1&pageSize=30
 }
 ```
 
-`pageSize` es 30 por defecto y 200 como máximo. `nextCursor` es el número de la página siguiente, o
-vacío si es la última.
+`pageSize` es 30 por defecto y 200 como máximo. `nextCursor` es el id del último registro de la
+página, o vacío si no hay más; se envía para traer la siguiente, y entonces `page` se ignora:
+
+```http
+GET /api/projects?pageSize=30&nextCursor=665f1c2ab7e4d3a1c0f9e812
+```
+
+Cada listado conserva su orden. Si agregas uno con otro `sort`, debe terminar en `_id` para que el cursor sea exacto.
 
 ## Idiomas
 
@@ -171,7 +188,7 @@ puede eliminar. `GET /api/skills/technical?category={id}` devuelve solo las de e
 
 Al recibir un mensaje se envían dos correos con [Brevo](https://www.brevo.com): el aviso a `MAIL_TO`, y una confirmación a
 quien escribió, en el idioma de `language` (`es` o `en`). Salen después de responder, y si fallan el mensaje queda
-guardado. Las plantillas están en `src/shared/infrastructure/mail/templates/`.
+guardado. Las plantillas están en `src/modules/messages/infrastructure/mail/templates/`.
 
 ## Errores
 
@@ -227,7 +244,7 @@ Leer el contenido y enviar mensajes es público. Todo lo demás (`POST`, `PATCH`
 - **cors** / **helmet** / **morgan**: seguridad y logging HTTP
 - **dotenv**: variables de entorno (`src/shared/config/env.ts`)
 - **debug**: logging modular (`src/shared/logger/logger.ts`)
-- **class-validator** / **class-transformer**: DTOs de entrada (uno por módulo, en `application/`)
+- **class-validator** / **class-transformer**: DTOs de entrada (en `application/dto/`)
 - **jest** + **supertest** + **ts-jest**: tests unitarios y de integración
 
 ### crear un archivo .env
@@ -245,7 +262,7 @@ NODE_ENV=development
 ### Cómo agregar un módulo nuevo (ej. "product")
 
 1. `domain/product.entity.ts` + `domain/product.repository.ts` (interfaz)
-2. `application/create-product.dto.ts` + `application/create-product.use-case.ts`
+2. `application/dto/create-product.dto.ts` + `application/use-cases/create-product.use-case.ts`
 3. `infrastructure/persistence/mongo-product.repository.ts`
 4. `infrastructure/http/product.controller.ts` + `product.routes.ts`
 5. Registrar en `composition-root.ts` y en `interfaces/http/routes.ts`
@@ -280,8 +297,14 @@ pnpm run lint
 }
 ```
 
-Lanza `AppError` (`src/shared/errors/AppError.ts`) desde cualquier use case y el
-`errorHandler` compartido lo traduce a la respuesta HTTP correcta.
+Lanza `AppError` (`src/shared/domain/app-error.ts`) desde cualquier use case, diciendo qué pasó y no el código HTTP:
+
+```ts
+throw new AppError('notFound', 'Proyecto no encontrado');
+```
+
+El `errorHandler` compartido lo traduce: `invalid` 400, `unauthorized` 401, `notFound` 404, `conflict` 409 y
+`unavailable` 503.
 
 ### Nota
 

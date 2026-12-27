@@ -1,7 +1,7 @@
-import { AppError } from 'src/shared/errors/AppError';
+import { AppError } from 'src/shared/domain/app-error';
 
 export const ensureValidPeriod = (from: string, to: string | null): void => {
   if (to && to < from) {
-    throw new AppError('to no puede ser anterior a from.', 400);
+    throw new AppError('invalid', 'to no puede ser anterior a from.');
   }
 };

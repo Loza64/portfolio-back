@@ -1,18 +1,18 @@
 import { Request, Response, NextFunction } from 'express';
 import { isMongoId } from 'class-validator';
-import { AppError } from 'src/shared/errors/AppError';
+import { AppError } from 'src/shared/domain/app-error';
 import { TechnicalSkillFilter } from 'src/modules/skills-technical/domain/technical-skill.repository';
 import { readPagination, toPublicPage } from 'src/shared/infrastructure/http/pagination.http';
-import { CreateTechnicalSkillUseCase } from 'src/modules/skills-technical/application/create-technical-skill.use-case';
-import { ListTechnicalSkillsUseCase } from 'src/modules/skills-technical/application/list-technical-skills.use-case';
-import { GetTechnicalSkillUseCase } from 'src/modules/skills-technical/application/get-technical-skill.use-case';
-import { UpdateTechnicalSkillUseCase } from 'src/modules/skills-technical/application/update-technical-skill.use-case';
-import { DeleteTechnicalSkillUseCase } from 'src/modules/skills-technical/application/delete-technical-skill.use-case';
+import { CreateTechnicalSkillUseCase } from 'src/modules/skills-technical/application/use-cases/create-technical-skill.use-case';
+import { ListTechnicalSkillsUseCase } from 'src/modules/skills-technical/application/use-cases/list-technical-skills.use-case';
+import { GetTechnicalSkillUseCase } from 'src/modules/skills-technical/application/use-cases/get-technical-skill.use-case';
+import { UpdateTechnicalSkillUseCase } from 'src/modules/skills-technical/application/use-cases/update-technical-skill.use-case';
+import { DeleteTechnicalSkillUseCase } from 'src/modules/skills-technical/application/use-cases/delete-technical-skill.use-case';
 
 const readFilter = ({ query: { category } }: Request): TechnicalSkillFilter => {
   if (!category) return {};
   if (typeof category !== 'string' || !isMongoId(category)) {
-    throw new AppError('category debe ser el id de una categoría de /api/categories.', 400);
+    throw new AppError('invalid', 'category debe ser el id de una categoría de /api/categories.');
   }
   return { categoryId: category };
 };
@@ -44,27 +44,27 @@ export class TechnicalSkillController {
     }
   };
 
-  findOne = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  findOne = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const skill = await this.getTechnicalSkillUseCase.execute(req.params.id as string);
+      const skill = await this.getTechnicalSkillUseCase.execute(req.params.id);
       res.status(200).json(skill.toPublic());
     } catch (err) {
       next(err);
     }
   };
 
-  update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  update = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const skill = await this.updateTechnicalSkillUseCase.execute(req.params.id as string, req.body);
+      const skill = await this.updateTechnicalSkillUseCase.execute(req.params.id, req.body);
       res.status(200).json(skill.toPublic());
     } catch (err) {
       next(err);
     }
   };
 
-  remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  remove = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      await this.deleteTechnicalSkillUseCase.execute(req.params.id as string);
+      await this.deleteTechnicalSkillUseCase.execute(req.params.id);
       res.status(204).end();
     } catch (err) {
       next(err);

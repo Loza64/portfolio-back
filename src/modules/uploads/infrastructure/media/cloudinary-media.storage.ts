@@ -1,6 +1,7 @@
 import { v2 as cloudinary, UploadApiOptions, UploadApiResponse } from 'cloudinary';
 import { env } from 'src/shared/config/env';
-import { AppError } from 'src/shared/errors/AppError';
+import { AppError } from 'src/shared/domain/app-error';
+import { toRecord } from 'src/shared/utils/to-record.util';
 import { protect } from 'src/shared/infrastructure/resilience/circuit-breaker.registry';
 import { FileUpload, MediaStorage, StoredMedia } from 'src/modules/uploads/domain/media-storage.port';
 
@@ -13,17 +14,15 @@ const ANALYSIS: UploadApiOptions = {
   eager: [{ width: 400, height: 400, crop: 'fill', gravity: 'auto' }],
 };
 
-const CLIENT_ERROR_CODES = new Set([400, 413, 415, 422]);
+const CLIENT_ERROR_CODES = new Set<unknown>([400, 413, 415, 422]);
 
-interface CloudinaryError {
-  message?: string;
-  http_code?: number;
-}
+const RESOURCE_TYPES = ['image', 'video', 'raw'] as const;
 
-const toError = (raw: CloudinaryError & { error?: CloudinaryError }, action: string): Error => {
-  const { message, http_code: code } = raw.error ?? raw;
-  return CLIENT_ERROR_CODES.has(code ?? 0)
-    ? new AppError(`Cloudinary no pudo ${action}: ${message}`, 400)
+const toError = (raw: unknown, action: string): Error => {
+  const outer = toRecord(raw);
+  const { message, http_code: code } = outer.error ? toRecord(outer.error) : outer;
+  return CLIENT_ERROR_CODES.has(code)
+    ? new AppError('invalid', `Cloudinary no pudo ${action}: ${message}`)
     : new Error(`Cloudinary no pudo ${action} (${code ?? 'sin código'}): ${message || 'sin detalle'}`);
 };
 
@@ -107,10 +106,14 @@ export class CloudinaryMediaStorage implements MediaStorage {
 
   private async doDelete(publicId: string, resourceType: string): Promise<void> {
     try {
-      const options: UploadApiOptions = { resource_type: resourceType as 'image', invalidate: true, timeout: timeoutMs };
-      await cloudinary.uploader.destroy(publicId, options as Parameters<typeof cloudinary.uploader.destroy>[1]);
+      const options = {
+        resource_type: RESOURCE_TYPES.find((type) => type === resourceType) ?? 'image',
+        invalidate: true,
+        timeout: timeoutMs,
+      };
+      await cloudinary.uploader.destroy(publicId, options);
     } catch (err) {
-      throw toError(err as CloudinaryError, 'eliminar la imagen');
+      throw toError(err, 'eliminar la imagen');
     }
   }
 }

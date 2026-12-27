@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
-import { CreateServiceDto } from 'src/modules/services/application/create-service.dto';
-import { UpdateServiceDto } from 'src/modules/services/application/update-service.dto';
+import { CreateServiceDto } from 'src/modules/services/application/dto/create-service.dto';
+import { UpdateServiceDto } from 'src/modules/services/application/dto/update-service.dto';
 import { ServiceController } from 'src/modules/services/infrastructure/http/service.controller';
 
 export const buildServiceRouter = (controller: ServiceController): Router => {

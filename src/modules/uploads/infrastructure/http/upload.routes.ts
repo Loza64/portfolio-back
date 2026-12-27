@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { uploadsLimiter } from 'src/shared/middlewares/rate-limit.middleware';
-import { uploadImage, uploadImages } from 'src/shared/middlewares/upload-file.middleware';
+import { uploadImage, uploadImages } from 'src/modules/uploads/infrastructure/http/upload-file.middleware';
 import { UploadController } from 'src/modules/uploads/infrastructure/http/upload.controller';
 
 export const buildUploadRouter = (controller: UploadController): Router => {

@@ -18,7 +18,7 @@ const body = (schema: string, values: Examples): Json => ({
   content: { 'application/json': { schema: ref(schema), examples: values } },
 });
 
-const pagination = [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }];
+const pagination = ['Page', 'NextCursor', 'PageSize'].map((name) => ({ $ref: `#/components/parameters/${name}` }));
 
 const idParameter = (value: string): Json => ({
   name: 'id',
@@ -321,6 +321,12 @@ export const parameters: Json = {
     description: 'Página. Un valor inválido cuenta como 1.',
     schema: { type: 'integer', minimum: 1, default: 1 },
     example: 1,
+  },
+  NextCursor: {
+    name: 'nextCursor',
+    in: 'query',
+    description: 'El `nextCursor` de la respuesta anterior, para traer la página siguiente. Si se envía, `page` se ignora.',
+    schema: { type: 'string', pattern: '^[0-9a-f]{24}$' },
   },
   PageSize: {
     name: 'pageSize',

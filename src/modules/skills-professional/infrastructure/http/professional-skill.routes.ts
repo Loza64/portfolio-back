@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
-import { CreateProfessionalSkillDto } from 'src/modules/skills-professional/application/create-professional-skill.dto';
-import { UpdateProfessionalSkillDto } from 'src/modules/skills-professional/application/update-professional-skill.dto';
+import { CreateProfessionalSkillDto } from 'src/modules/skills-professional/application/dto/create-professional-skill.dto';
+import { UpdateProfessionalSkillDto } from 'src/modules/skills-professional/application/dto/update-professional-skill.dto';
 import { ProfessionalSkillController } from 'src/modules/skills-professional/infrastructure/http/professional-skill.controller';
 
 export const buildProfessionalSkillRouter = (controller: ProfessionalSkillController): Router => {

@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import { readPagination, toPublicPage } from 'src/shared/infrastructure/http/pagination.http';
-import { CreateCategoryUseCase } from 'src/modules/categories/application/create-category.use-case';
-import { ListCategoriesUseCase } from 'src/modules/categories/application/list-categories.use-case';
-import { GetCategoryUseCase } from 'src/modules/categories/application/get-category.use-case';
-import { UpdateCategoryUseCase } from 'src/modules/categories/application/update-category.use-case';
-import { DeleteCategoryUseCase } from 'src/modules/categories/application/delete-category.use-case';
+import { CreateCategoryUseCase } from 'src/modules/categories/application/use-cases/create-category.use-case';
+import { ListCategoriesUseCase } from 'src/modules/categories/application/use-cases/list-categories.use-case';
+import { GetCategoryUseCase } from 'src/modules/categories/application/use-cases/get-category.use-case';
+import { UpdateCategoryUseCase } from 'src/modules/categories/application/use-cases/update-category.use-case';
+import { DeleteCategoryUseCase } from 'src/modules/categories/application/use-cases/delete-category.use-case';
 
 export class CategoryController {
   constructor(
@@ -33,27 +33,27 @@ export class CategoryController {
     }
   };
 
-  findOne = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  findOne = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const category = await this.getCategoryUseCase.execute(req.params.id as string);
+      const category = await this.getCategoryUseCase.execute(req.params.id);
       res.status(200).json(category.toPublic());
     } catch (err) {
       next(err);
     }
   };
 
-  update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  update = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const category = await this.updateCategoryUseCase.execute(req.params.id as string, req.body);
+      const category = await this.updateCategoryUseCase.execute(req.params.id, req.body);
       res.status(200).json(category.toPublic());
     } catch (err) {
       next(err);
     }
   };
 
-  remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  remove = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     try {
-      await this.deleteCategoryUseCase.execute(req.params.id as string);
+      await this.deleteCategoryUseCase.execute(req.params.id);
       res.status(204).end();
     } catch (err) {
       next(err);

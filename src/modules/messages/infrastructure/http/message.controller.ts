@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { CreateMessageUseCase } from 'src/modules/messages/application/create-message.use-case';
+import { CreateMessageUseCase } from 'src/modules/messages/application/use-cases/create-message.use-case';
 
 export class MessageController {
   constructor(private readonly createMessageUseCase: CreateMessageUseCase) { }

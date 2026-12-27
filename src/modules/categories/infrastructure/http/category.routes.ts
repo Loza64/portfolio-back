@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin } from 'src/shared/middlewares/require-admin.middleware';
 import { validateDTO } from 'src/shared/middlewares/validate-dto.middleware';
-import { CreateCategoryDto } from 'src/modules/categories/application/create-category.dto';
-import { UpdateCategoryDto } from 'src/modules/categories/application/update-category.dto';
+import { CreateCategoryDto } from 'src/modules/categories/application/dto/create-category.dto';
+import { UpdateCategoryDto } from 'src/modules/categories/application/dto/update-category.dto';
 import { CategoryController } from 'src/modules/categories/infrastructure/http/category.controller';
 
 export const buildCategoryRouter = (controller: CategoryController): Router => {

@@ -2,12 +2,8 @@ import { PaginationQuery, PaginationResponse } from 'src/shared/domain/paginatio
 import { paginate } from 'src/shared/infrastructure/database/paginate';
 import { NewUpload, Upload } from 'src/modules/uploads/domain/upload.entity';
 import { UploadRepository } from 'src/modules/uploads/domain/upload.repository';
+import { toUpload } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
 import { UploadDocument, UploadModel } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
-
-export const toUpload = (doc: UploadDocument): Upload => {
-  const { _id, ...data } = doc;
-  return new Upload({ ...data, id: String(_id) });
-};
 
 export class MongoUploadRepository implements UploadRepository {
   async save(upload: NewUpload): Promise<Upload> {
