@@ -6,7 +6,7 @@ services:
     container_name: portfolio-back-api
     restart: unless-stopped
     ports:
-      - "${PORT:-8080}:${PORT:-8080}"
+      - "${PORT:-8000}:${PORT:-8000}"
     env_file:
       - .env
     networks:

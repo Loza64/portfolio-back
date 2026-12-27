@@ -8,7 +8,7 @@ const int = (value: string | undefined, fallback: number): number => {
 };
 
 export const env = {
-  PORT: Number(process.env.PORT) || 8080,
+  PORT: Number(process.env.PORT) || 8000,
   ORIGIN: process.env.ORIGIN,
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   isDev: (process.env.NODE_ENV ?? 'development') === 'development',

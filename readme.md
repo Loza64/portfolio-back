@@ -94,10 +94,10 @@ Cloudinary y sus datos en la colección `uploads`.
 
 ```bash
 # 1. Subir la imagen
-curl -X POST http://localhost:8080/api/uploads -H "X-API-Key: $ADMIN_API_KEY" -F "file=@captura.png"
+curl -X POST http://localhost:8000/api/uploads -H "X-API-Key: $ADMIN_API_KEY" -F "file=@captura.png"
 
 # 2. Crear el proyecto con el id que devolvió
-curl -X POST http://localhost:8080/api/projects -H "X-API-Key: $ADMIN_API_KEY" \
+curl -X POST http://localhost:8000/api/projects -H "X-API-Key: $ADMIN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"title":"Mi proyecto","description":{"es":"Qué hace","en":"What it does"},"links":{"app":"https://..."},"from":"2026-01-01","to":null,"image":{"id":"..."}}'
 ```
@@ -232,7 +232,7 @@ cp .env.example .env
 ```
 
 ```.env
-PORT=8080
+PORT=8000
 ORIGIN=http://localhost:12312
 NODE_ENV=development
 ```
