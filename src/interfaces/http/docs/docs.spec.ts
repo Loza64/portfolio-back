@@ -91,17 +91,30 @@ describe('documentacion de la API', () => {
     expect(errors).toEqual([]);
   });
 
-  it.each(['development', 'production'])('en %s muestra Scalar y el documento', async (mode) => {
+  describe('visibilidad', () => {
     const original = env.NODE_ENV;
-    env.NODE_ENV = mode;
-    const app = createApp();
-    env.NODE_ENV = original;
+    const appIn = (mode: string) => {
+      env.NODE_ENV = mode;
+      return createApp();
+    };
+    afterEach(() => {
+      env.NODE_ENV = original;
+    });
 
-    const page = await request(app).get('/api/docs');
-    expect(page.status).toBe(200);
-    expect(page.text).toContain('data-url="/api/docs/openapi.json"');
-    expect(page.headers['content-security-policy']).toContain("connect-src 'self'");
-    expect(page.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
-    expect((await request(app).get('/api/docs/openapi.json')).body.openapi).toBe('3.1.0');
+    it('en desarrollo muestra Scalar y el documento', async () => {
+      const app = appIn('development');
+      const page = await request(app).get('/api/docs');
+      expect(page.status).toBe(200);
+      expect(page.text).toContain('data-url="/api/docs/openapi.json"');
+      expect(page.headers['content-security-policy']).toContain("connect-src 'self'");
+      expect(page.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
+      expect((await request(app).get('/api/docs/openapi.json')).body.openapi).toBe('3.1.0');
+    });
+
+    it.each(['/api/docs', '/api/docs/openapi.json'])('en produccion %s no existe', async (path) => {
+      const res = await request(appIn('production')).get(path);
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual({ status: 404, message: 'El recurso solicitado no existe.' });
+    });
   });
 });

@@ -182,7 +182,8 @@ En desarrollo, los errores inesperados (500) incluyen además `detail`.
 
 ## Documentación de la API
 
-La API está documentada con [Scalar](https://scalar.com), en desarrollo y en producción:
+La API está documentada con [Scalar](https://scalar.com) solo en desarrollo; con
+`NODE_ENV=production` estas rutas responden `404`:
 
 | Ruta | Qué es |
 | --- | --- |

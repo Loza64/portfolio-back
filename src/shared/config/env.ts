@@ -1,6 +1,6 @@
 import { config } from 'dotenv';
 
-config();
+config({ quiet: true });
 
 const int = (value: string | undefined, fallback: number): number => {
   const n = Number(value);

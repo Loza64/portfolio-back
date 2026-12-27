@@ -1,6 +1,6 @@
 import http from 'http';
 import { createApp } from 'src/app';
-import { DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
+import { areDocsEnabled, DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
 import { buildContainer } from 'src/composition-root';
 import { env } from 'src/shared/config/env';
 import { serverLog, errorLog } from 'src/shared/logger/logger';
@@ -17,7 +17,7 @@ const start = async (): Promise<void> => {
     httpServer.listen(env.PORT, () => {
       const url = `http://localhost:${env.PORT}`;
       serverLog(`Running on ${url}`);
-      serverLog(`Scalar on ${url}${DOCS_PATH}`);
+      if (areDocsEnabled()) serverLog(`Scalar on ${url}${DOCS_PATH}`);
     });
 
     if (env.MONGO_URI) container.cradle.orphanUploadsCleanupJob.start();

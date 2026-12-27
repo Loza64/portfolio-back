@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { buildContainer, Container } from 'src/composition-root';
 import { buildApiRouter } from 'src/interfaces/http/routes';
-import { buildDocsRouter, DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
+import { areDocsEnabled, buildDocsRouter, DOCS_PATH } from 'src/interfaces/http/docs/docs.routes';
 import { errorHandler, notFoundHandler } from 'src/shared/middlewares/error-handler.middleware';
 import { env } from 'src/shared/config/env';
 import { corsConfig, jsonConfig, urlEncodeConfig } from 'src/shared/config/express.config';
@@ -20,7 +20,7 @@ export const createApp = (container: Container = buildContainer()): Express => {
   app.use(express.urlencoded(urlEncodeConfig));
   app.use(morgan('dev'));
 
-  app.use(DOCS_PATH, buildDocsRouter());
+  if (areDocsEnabled()) app.use(DOCS_PATH, buildDocsRouter());
   app.use('/api', buildApiRouter(container));
 
   app.use(notFoundHandler);
