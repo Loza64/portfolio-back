@@ -151,7 +151,10 @@ export const paths: Json = {
     id: examples.IDS.service,
     item: examples.service,
     create: { servicio: example('Servicio', examples.serviceInput) },
-    update: { icono: example('Cambiar el icono', { icon: 'code-xml' }) },
+    update: {
+      icono: example('Cambiar el icono', { icon: 'code-xml' }),
+      descripcion: example('Cambiar la descripción', { description: examples.serviceInput.description }),
+    },
     updated: { ...examples.service, icon: 'code-xml' },
     notes: { create: 'El sitio los muestra por orden de creación: el nuevo sale al final.' },
   }),

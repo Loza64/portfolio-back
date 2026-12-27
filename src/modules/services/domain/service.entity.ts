@@ -4,6 +4,7 @@ export class Service {
   constructor(
     public readonly id: string,
     public readonly name: LocalizedText,
+    public readonly description: LocalizedText | null,
     public readonly icon: string,
     public readonly createdAt: Date = new Date(),
   ) { }
@@ -12,6 +13,7 @@ export class Service {
     return {
       id: this.id,
       name: this.name,
+      description: this.description,
       icon: this.icon,
       createdAt: this.createdAt,
     };

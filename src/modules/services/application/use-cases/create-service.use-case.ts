@@ -12,7 +12,7 @@ export class CreateServiceUseCase {
       throw new AppError('conflict', 'Ya existe un servicio con ese nombre');
     }
 
-    const service = new Service(crypto.randomUUID(), input.name, input.icon);
+    const service = new Service(crypto.randomUUID(), input.name, input.description, input.icon);
 
     return this.serviceRepository.save(service);
   }

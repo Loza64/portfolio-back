@@ -9,6 +9,10 @@ export class UpdateServiceDto {
   name?: LocalizedText;
 
   @ValidateIf(isPresent)
+  @IsLocalizedText('description', 10, 160)
+  description?: LocalizedText;
+
+  @ValidateIf(isPresent)
   @IsString()
   @Length(1, 50)
   icon?: string;

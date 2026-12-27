@@ -6,6 +6,7 @@ import { localizedText } from 'src/shared/infrastructure/database/localized-text
 export interface ServiceDocument {
   _id: Types.ObjectId;
   name: LocalizedText;
+  description?: LocalizedText | null;
   icon: string;
   createdAt: Date;
 }
@@ -13,6 +14,7 @@ export interface ServiceDocument {
 const serviceSchema = new Schema<ServiceDocument>(
   {
     name: localizedText(60),
+    description: localizedText(160),
     icon: { type: String, required: true },
     createdAt: { type: Date, default: () => new Date() },
   },

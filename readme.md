@@ -167,8 +167,14 @@ editar el proyecto se envía `"experience": { "id": "..." }`, o `null` para quit
 ### Servicios (`services`)
 
 ```json
-{ "name": { "es": "Desarrollo web", "en": "Web development" }, "icon": "laptop-minimal" }
+{
+  "name": { "es": "Desarrollo web", "en": "Web development" },
+  "description": { "es": "Sitios y sistemas web rápidos...", "en": "Fast websites and web apps..." },
+  "icon": "laptop-minimal"
+}
 ```
+
+`description` es una frase de 10 a 160 caracteres. Los servicios creados antes de tenerla devuelven `null`.
 
 El front los muestra por orden de creación: los nuevos salen al final.
 

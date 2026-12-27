@@ -2,7 +2,7 @@ import { PaginationQuery, PaginationResponse } from 'src/shared/domain/paginatio
 import { LocalizedText } from 'src/shared/domain/localized-text';
 import { Service } from 'src/modules/services/domain/service.entity';
 
-export type ServiceChanges = Partial<Pick<Service, 'name' | 'icon'>>;
+export type ServiceChanges = Partial<Pick<Service, 'name' | 'description' | 'icon'>>;
 
 export interface ServiceRepository {
   findAll(query: PaginationQuery): Promise<PaginationResponse<Service>>;

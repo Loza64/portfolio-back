@@ -109,6 +109,11 @@ const technicalSkillFields = {
 
 const namedFields = (description: string) => ({ name: localized(description, 1, 60), icon });
 
+const serviceFields = {
+  ...namedFields('Nombre del servicio.'),
+  description: localized('Qué gana el cliente, en una frase.', 10, 160),
+};
+
 const categoryFields = {
   ...namedFields('Nombre de la categoría.'),
   order: { type: 'integer', minimum: 0, description: 'Posición en el sitio, de menor a mayor.' },
@@ -169,9 +174,12 @@ export const schemas: Record<string, Schema> = {
     properties: { github: link('Repositorio.'), app: link('Demo o sitio en producción.') },
   },
 
-  Service: entity('Servicio que se ofrece.', namedFields('Nombre del servicio.')),
-  CreateService: input(namedFields('Nombre del servicio.'), ['name', 'icon']),
-  UpdateService: input(namedFields('Nombre del servicio.'), []),
+  Service: entity('Servicio que se ofrece.', {
+    ...serviceFields,
+    description: { description: '`null` si el servicio aún no tiene.', oneOf: [serviceFields.description, { type: 'null' }] },
+  }),
+  CreateService: input(serviceFields, ['name', 'description', 'icon']),
+  UpdateService: input(serviceFields, []),
   ServicePage: page('Service'),
 
   Category: entity('Categoría de las habilidades técnicas.', categoryFields),

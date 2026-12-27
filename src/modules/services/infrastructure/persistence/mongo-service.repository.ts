@@ -6,7 +6,13 @@ import { ServiceChanges, ServiceRepository } from 'src/modules/services/domain/s
 import { ServiceModel, ServiceDocument } from 'src/modules/services/infrastructure/persistence/service.schema';
 
 const toDomain = (doc: ServiceDocument): Service =>
-  new Service(String(doc._id), toLocalizedText(doc.name), doc.icon, doc.createdAt);
+  new Service(
+    String(doc._id),
+    toLocalizedText(doc.name),
+    doc.description ? toLocalizedText(doc.description) : null,
+    doc.icon,
+    doc.createdAt,
+  );
 
 export class MongoServiceRepository implements ServiceRepository {
   findAll(query: PaginationQuery): Promise<PaginationResponse<Service>> {
@@ -26,6 +32,7 @@ export class MongoServiceRepository implements ServiceRepository {
   async save(service: Service): Promise<Service> {
     const doc = await ServiceModel.create({
       name: service.name,
+      description: service.description,
       icon: service.icon,
       createdAt: service.createdAt,
     });

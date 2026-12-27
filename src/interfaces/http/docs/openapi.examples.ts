@@ -83,7 +83,14 @@ export const project = {
   createdAt,
 };
 
-export const serviceInput = { name: { es: 'Desarrollo web', en: 'Web development' }, icon: 'laptop-minimal' };
+export const serviceInput = {
+  name: { es: 'Desarrollo web', en: 'Web development' },
+  description: {
+    es: 'Sitios y sistemas web rápidos, que se ven bien en computadora y celular.',
+    en: 'Fast websites and web apps that look great on desktop and mobile.',
+  },
+  icon: 'laptop-minimal',
+};
 
 export const service = { id: IDS.service, ...serviceInput, createdAt };
 
