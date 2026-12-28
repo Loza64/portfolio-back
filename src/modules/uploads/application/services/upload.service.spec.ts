@@ -34,7 +34,7 @@ class InMemoryUploads implements UploadRepository {
     if (this.next === this.failOnSave) throw new Error('base de datos caida');
     const now = new Date();
     const created = new Upload({ ...upload, id: String(this.next++), createdAt: now, updatedAt: now, deletedAt: null });
-    this.rows.set(created.data.id as string, created);
+    this.rows.set(created.data.id, created);
     return created;
   }
   async findById(id: string) {
@@ -146,24 +146,24 @@ describe('UploadService', () => {
     const { data } = await service.upload(file());
     usage.isInUse.mockResolvedValue(true);
 
-    await expect(service.delete(data.id as string)).rejects.toMatchObject({ kind: 'conflict' });
+    await expect(service.delete(data.id)).rejects.toMatchObject({ kind: 'conflict' });
     expect(storage.delete).not.toHaveBeenCalled();
-    await expect(service.get(data.id as string)).resolves.toBeDefined();
+    await expect(service.get(data.id)).resolves.toBeDefined();
   });
 
   it('si Cloudinary falla al borrar, conserva el registro', async () => {
     const { data } = await service.upload(file());
     storage.delete.mockRejectedValue(new AppError('unavailable', 'caido'));
 
-    await expect(service.delete(data.id as string)).rejects.toMatchObject({ kind: 'unavailable' });
-    await expect(service.get(data.id as string)).resolves.toBeDefined();
+    await expect(service.delete(data.id)).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(service.get(data.id)).resolves.toBeDefined();
   });
 
   it('elimina el registro y el archivo', async () => {
     const { data } = await service.upload(file());
-    await service.delete(data.id as string);
+    await service.delete(data.id);
 
     expect(storage.delete).toHaveBeenCalledWith('img1', 'image');
-    await expect(service.get(data.id as string)).rejects.toMatchObject({ kind: 'notFound' });
+    await expect(service.get(data.id)).rejects.toMatchObject({ kind: 'notFound' });
   });
 });

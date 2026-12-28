@@ -5,10 +5,10 @@ import { Project } from 'src/modules/projects/domain/project.entity';
 import { ProjectChanges, ProjectRepository } from 'src/modules/projects/domain/project.repository';
 import { ProjectModel, ProjectDocument } from 'src/modules/projects/infrastructure/persistence/project.schema';
 import { TechnicalSkillDocument } from 'src/modules/skills-technical/infrastructure/persistence/technical-skill.schema';
-import { toImage } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
+import { toUpload } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
 import { UploadDocument } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 
-type PopulatedTechnology = Omit<TechnicalSkillDocument, 'imageId'> & { imageId?: UploadDocument | null };
+type PopulatedTechnology = Pick<TechnicalSkillDocument, '_id' | 'name'> & { imageId?: UploadDocument | null };
 
 type Populated = Omit<ProjectDocument, 'imageId' | 'experienceId' | 'technologyIds'> & {
   imageId?: UploadDocument | null;
@@ -19,7 +19,7 @@ type Populated = Omit<ProjectDocument, 'imageId' | 'experienceId' | 'technologyI
 const RELATIONS = [
   { path: 'imageId' },
   { path: 'experienceId', select: 'title' },
-  { path: 'technologyIds', select: 'name image imageId createdAt', populate: { path: 'imageId' } },
+  { path: 'technologyIds', select: 'name imageId', populate: { path: 'imageId' } },
 ];
 
 const toDomain = (doc: Populated): Project =>
@@ -27,12 +27,16 @@ const toDomain = (doc: Populated): Project =>
     String(doc._id),
     doc.title,
     toLocalizedText(doc.description),
-    toImage(doc),
+    doc.imageId ? toUpload(doc.imageId) : null,
     { github: doc.links?.github ?? null, app: doc.links?.app ?? null },
     doc.from ?? '',
     doc.to ?? null,
     doc.experienceId ? { id: String(doc.experienceId._id), title: toLocalizedText(doc.experienceId.title) } : null,
-    (doc.technologyIds ?? []).map((skill) => ({ id: String(skill._id), name: skill.name, image: toImage(skill) })),
+    (doc.technologyIds ?? []).map(({ _id, name, imageId }) => ({
+      id: String(_id),
+      name,
+      image: imageId ? toUpload(imageId) : null,
+    })),
     doc.createdAt,
   );
 
@@ -81,6 +85,7 @@ export class MongoProjectRepository implements ProjectRepository {
   async update(id: string, { image, links, experience, technologies, ...rest }: ProjectChanges): Promise<Project | null> {
     const changes = {
       ...rest,
+      ...(image && { imageId: image.data.id }),
       'links.github': links?.github,
       'links.app': links?.app,
       ...(experience !== undefined && { experienceId: experience?.id ?? null }),
@@ -88,7 +93,7 @@ export class MongoProjectRepository implements ProjectRepository {
     };
     const doc = await ProjectModel.findByIdAndUpdate(
       id,
-      image ? { $set: { ...changes, imageId: image.data.id }, $unset: { image: 1 } } : { $set: changes },
+      { $set: changes },
       { returnDocument: 'after', runValidators: true },
     )
       .populate(RELATIONS)

@@ -3,7 +3,7 @@ import { paginate } from 'src/shared/infrastructure/database/paginate';
 import { TechnicalSkill } from 'src/modules/skills-technical/domain/technical-skill.entity';
 import { TechnicalSkillChanges, TechnicalSkillFilter, TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
 import { TechnicalSkillModel, TechnicalSkillDocument } from 'src/modules/skills-technical/infrastructure/persistence/technical-skill.schema';
-import { toImage } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
+import { toUpload } from 'src/modules/uploads/infrastructure/persistence/upload.mapper';
 import { UploadDocument } from 'src/modules/uploads/infrastructure/persistence/upload.schema';
 import { CategoryDocument } from 'src/modules/categories/infrastructure/persistence/category.schema';
 import { toCategory } from 'src/modules/categories/infrastructure/persistence/category.mapper';
@@ -19,7 +19,7 @@ const toDomain = (doc: Populated): TechnicalSkill =>
   new TechnicalSkill(
     String(doc._id),
     doc.name,
-    toImage(doc),
+    doc.imageId ? toUpload(doc.imageId) : null,
     doc.categoryId ? toCategory(doc.categoryId) : null,
     doc.percentage ?? null,
     doc.createdAt,
@@ -66,7 +66,7 @@ export class MongoTechnicalSkillRepository implements TechnicalSkillRepository {
     const relations = { ...(category && { categoryId: category.id }), ...(image && { imageId: image.data.id }) };
     const doc = await TechnicalSkillModel.findByIdAndUpdate(
       id,
-      { $set: { ...changes, ...relations }, ...(image && { $unset: { image: 1 } }) },
+      { $set: { ...changes, ...relations } },
       { returnDocument: 'after', runValidators: true },
     )
       .populate(RELATIONS)

@@ -127,7 +127,6 @@ export class UploadService {
 
   private async discard(upload: Upload): Promise<void> {
     const { id } = upload.data;
-    if (!id) return;
     try {
       await this.delete(id);
     } catch (err) {

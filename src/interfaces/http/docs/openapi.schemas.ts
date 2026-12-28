@@ -255,13 +255,13 @@ export const schemas: Record<string, Schema> = {
   Upload: {
     type: 'object',
     description:
-      'Imagen guardada en Cloudinary. Muestra `placeholderUrl` o `blurhash` mientras carga `secureUrl`. En las imágenes antiguas sin registro propio, `id` y los datos técnicos son `null`.',
+      'Imagen guardada en Cloudinary. Muestra `placeholderUrl` o `blurhash` mientras carga `secureUrl`.',
     required: [
       'id', 'url', 'secureUrl', 'resourceType', 'format', 'originalFilename', 'width', 'height', 'bytes', 'tags',
       'eager', 'createdAt', 'blurhash', 'placeholderUrl',
     ],
     properties: {
-      id: { ...id, type: ['string', 'null'] },
+      id,
       url: { type: 'string', format: 'uri', description: 'Dirección http.' },
       secureUrl: { type: 'string', format: 'uri', description: 'Dirección https. Es la que conviene mostrar.' },
       resourceType: { type: 'string', const: 'image', description: 'Siempre `image`.' },

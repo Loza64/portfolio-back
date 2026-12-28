@@ -11,7 +11,6 @@ export interface ProjectDocument {
   imageId?: Types.ObjectId | null;
   experienceId?: Types.ObjectId | null;
   technologyIds?: Types.ObjectId[];
-  image?: { url: string; publicId: string };
   links: { github?: string | null; app?: string | null };
   from: string;
   to: string | null;
@@ -25,10 +24,6 @@ const projectSchema = new Schema<ProjectDocument>(
     imageId: { type: Schema.Types.ObjectId, ref: UPLOAD_MODEL, default: null, index: true },
     experienceId: { type: Schema.Types.ObjectId, ref: 'About', default: null, index: true },
     technologyIds: { type: [{ type: Schema.Types.ObjectId, ref: 'TechnicalSkill' }], default: [] },
-    image: {
-      type: new Schema({ url: String, publicId: String }, { _id: false }),
-      default: undefined,
-    },
     links: {
       github: { type: String, default: null },
       app: { type: String, default: null },

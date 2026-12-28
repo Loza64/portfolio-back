@@ -8,7 +8,7 @@ export interface EagerVariant {
 }
 
 export interface UploadData {
-  id: string | null;
+  id: string;
   publicId: string;
   url: string;
   secureUrl: string;
@@ -35,32 +35,6 @@ export type NewUpload = Omit<UploadData, 'id' | 'createdAt' | 'updatedAt' | 'del
 
 export class Upload {
   constructor(public readonly data: UploadData) {}
-
-  static fromLegacy(image: { url: string; publicId: string }, createdAt: Date): Upload {
-    return new Upload({
-      id: null,
-      publicId: image.publicId,
-      url: image.url,
-      secureUrl: image.url.replace(/^http:/, 'https:'),
-      resourceType: 'image',
-      format: null,
-      originalFilename: null,
-      width: null,
-      height: null,
-      bytes: null,
-      phash: null,
-      placeholder: false,
-      blurhash: null,
-      tags: null,
-      eager: null,
-      colors: null,
-      faces: null,
-      predominant: null,
-      createdAt,
-      updatedAt: createdAt,
-      deletedAt: null,
-    });
-  }
 
   toPublic() {
     const u = this.data;
