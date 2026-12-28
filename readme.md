@@ -75,7 +75,7 @@ El contenedor usa el modo `CLASSIC`: inyecta cada dependencia por el **nombre de
 constructor. Para agregar una clase:
 
 1. Añade su nombre y tipo a `Cradle`.
-2. Regístrala con `asClass` (o `asValue` si es un valor).
+2. Regístrala con `singleton` (o `asValue` si es un valor).
 3. Usa ese mismo nombre en el constructor que la necesita.
 
 `composition-root.spec.ts` resuelve todo lo registrado, así que un nombre mal escrito falla en las

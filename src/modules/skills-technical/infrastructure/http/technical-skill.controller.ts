@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { isMongoId } from 'class-validator';
 import { AppError } from 'src/shared/domain/app-error';
 import { TechnicalSkillFilter } from 'src/modules/skills-technical/domain/technical-skill.repository';
@@ -26,48 +26,28 @@ export class TechnicalSkillController {
     private readonly deleteTechnicalSkillUseCase: DeleteTechnicalSkillUseCase,
   ) { }
 
-  create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const skill = await this.createTechnicalSkillUseCase.execute(req.body);
-      res.status(201).json(skill.toPublic());
-    } catch (err) {
-      next(err);
-    }
+  create = async (req: Request, res: Response): Promise<void> => {
+    const skill = await this.createTechnicalSkillUseCase.execute(req.body);
+    res.status(201).json(skill.toPublic());
   };
 
-  findAll = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const page = await this.listTechnicalSkillsUseCase.execute(readPagination(req), readFilter(req));
-      res.status(200).json(toPublicPage(page));
-    } catch (err) {
-      next(err);
-    }
+  findAll = async (req: Request, res: Response): Promise<void> => {
+    const page = await this.listTechnicalSkillsUseCase.execute(readPagination(req), readFilter(req));
+    res.status(200).json(toPublicPage(page));
   };
 
-  findOne = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const skill = await this.getTechnicalSkillUseCase.execute(req.params.id);
-      res.status(200).json(skill.toPublic());
-    } catch (err) {
-      next(err);
-    }
+  findOne = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    const skill = await this.getTechnicalSkillUseCase.execute(req.params.id);
+    res.status(200).json(skill.toPublic());
   };
 
-  update = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const skill = await this.updateTechnicalSkillUseCase.execute(req.params.id, req.body);
-      res.status(200).json(skill.toPublic());
-    } catch (err) {
-      next(err);
-    }
+  update = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    const skill = await this.updateTechnicalSkillUseCase.execute(req.params.id, req.body);
+    res.status(200).json(skill.toPublic());
   };
 
-  remove = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      await this.deleteTechnicalSkillUseCase.execute(req.params.id);
-      res.status(204).end();
-    } catch (err) {
-      next(err);
-    }
+  remove = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    await this.deleteTechnicalSkillUseCase.execute(req.params.id);
+    res.status(204).end();
   };
 }

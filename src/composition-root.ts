@@ -1,4 +1,11 @@
-import { asClass, asValue, createContainer, InjectionMode, Lifetime, type AwilixContainer } from 'awilix';
+import {
+  asClass,
+  asValue,
+  createContainer,
+  InjectionMode,
+  type AwilixContainer,
+  type Constructor,
+} from 'awilix';
 import { env } from 'src/shared/config/env';
 
 import { MongoUploadRepository } from 'src/modules/uploads/infrastructure/persistence/mongo-upload.repository';
@@ -127,6 +134,8 @@ export interface Cradle {
 
 export type Container = AwilixContainer<Cradle>;
 
+const singleton = <T>(target: Constructor<T>) => asClass(target).singleton();
+
 export const buildContainer = (): Container => {
   const container = createContainer<Cradle>({
     injectionMode: InjectionMode.CLASSIC,
@@ -134,66 +143,66 @@ export const buildContainer = (): Container => {
   });
 
   container.register({
-    uploadRepository: asClass(MongoUploadRepository, { lifetime: Lifetime.SINGLETON }),
-    mediaStorage: asClass(CloudinaryMediaStorage, { lifetime: Lifetime.SINGLETON }),
-    uploadUsage: asClass(MongoUploadUsage, { lifetime: Lifetime.SINGLETON }),
-    imagePlaceholderGenerator: asClass(SharpImagePlaceholderGenerator, { lifetime: Lifetime.SINGLETON }),
-    uploadService: asClass(UploadService, { lifetime: Lifetime.SINGLETON }),
-    uploadController: asClass(UploadController, { lifetime: Lifetime.SINGLETON }),
-    orphanUploadsCleanupJob: asClass(OrphanUploadsCleanupJob, { lifetime: Lifetime.SINGLETON }),
+    uploadRepository: singleton(MongoUploadRepository),
+    mediaStorage: singleton(CloudinaryMediaStorage),
+    uploadUsage: singleton(MongoUploadUsage),
+    imagePlaceholderGenerator: singleton(SharpImagePlaceholderGenerator),
+    uploadService: singleton(UploadService),
+    uploadController: singleton(UploadController),
+    orphanUploadsCleanupJob: singleton(OrphanUploadsCleanupJob),
 
-    aboutRepository: asClass(MongoAboutRepository, { lifetime: Lifetime.SINGLETON }),
-    createAboutUseCase: asClass(CreateAboutUseCase, { lifetime: Lifetime.SINGLETON }),
-    listAboutUseCase: asClass(ListAboutUseCase, { lifetime: Lifetime.SINGLETON }),
-    getAboutUseCase: asClass(GetAboutUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateAboutUseCase: asClass(UpdateAboutUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteAboutUseCase: asClass(DeleteAboutUseCase, { lifetime: Lifetime.SINGLETON }),
-    aboutController: asClass(AboutController, { lifetime: Lifetime.SINGLETON }),
+    aboutRepository: singleton(MongoAboutRepository),
+    createAboutUseCase: singleton(CreateAboutUseCase),
+    listAboutUseCase: singleton(ListAboutUseCase),
+    getAboutUseCase: singleton(GetAboutUseCase),
+    updateAboutUseCase: singleton(UpdateAboutUseCase),
+    deleteAboutUseCase: singleton(DeleteAboutUseCase),
+    aboutController: singleton(AboutController),
 
-    projectRepository: asClass(MongoProjectRepository, { lifetime: Lifetime.SINGLETON }),
-    createProjectUseCase: asClass(CreateProjectUseCase, { lifetime: Lifetime.SINGLETON }),
-    listProjectsUseCase: asClass(ListProjectsUseCase, { lifetime: Lifetime.SINGLETON }),
-    getProjectUseCase: asClass(GetProjectUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateProjectUseCase: asClass(UpdateProjectUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteProjectUseCase: asClass(DeleteProjectUseCase, { lifetime: Lifetime.SINGLETON }),
-    projectController: asClass(ProjectController, { lifetime: Lifetime.SINGLETON }),
+    projectRepository: singleton(MongoProjectRepository),
+    createProjectUseCase: singleton(CreateProjectUseCase),
+    listProjectsUseCase: singleton(ListProjectsUseCase),
+    getProjectUseCase: singleton(GetProjectUseCase),
+    updateProjectUseCase: singleton(UpdateProjectUseCase),
+    deleteProjectUseCase: singleton(DeleteProjectUseCase),
+    projectController: singleton(ProjectController),
 
-    technicalSkillRepository: asClass(MongoTechnicalSkillRepository, { lifetime: Lifetime.SINGLETON }),
-    createTechnicalSkillUseCase: asClass(CreateTechnicalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    listTechnicalSkillsUseCase: asClass(ListTechnicalSkillsUseCase, { lifetime: Lifetime.SINGLETON }),
-    getTechnicalSkillUseCase: asClass(GetTechnicalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateTechnicalSkillUseCase: asClass(UpdateTechnicalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteTechnicalSkillUseCase: asClass(DeleteTechnicalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    technicalSkillController: asClass(TechnicalSkillController, { lifetime: Lifetime.SINGLETON }),
+    technicalSkillRepository: singleton(MongoTechnicalSkillRepository),
+    createTechnicalSkillUseCase: singleton(CreateTechnicalSkillUseCase),
+    listTechnicalSkillsUseCase: singleton(ListTechnicalSkillsUseCase),
+    getTechnicalSkillUseCase: singleton(GetTechnicalSkillUseCase),
+    updateTechnicalSkillUseCase: singleton(UpdateTechnicalSkillUseCase),
+    deleteTechnicalSkillUseCase: singleton(DeleteTechnicalSkillUseCase),
+    technicalSkillController: singleton(TechnicalSkillController),
 
-    professionalSkillRepository: asClass(MongoProfessionalSkillRepository, { lifetime: Lifetime.SINGLETON }),
-    createProfessionalSkillUseCase: asClass(CreateProfessionalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    listProfessionalSkillsUseCase: asClass(ListProfessionalSkillsUseCase, { lifetime: Lifetime.SINGLETON }),
-    getProfessionalSkillUseCase: asClass(GetProfessionalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateProfessionalSkillUseCase: asClass(UpdateProfessionalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteProfessionalSkillUseCase: asClass(DeleteProfessionalSkillUseCase, { lifetime: Lifetime.SINGLETON }),
-    professionalSkillController: asClass(ProfessionalSkillController, { lifetime: Lifetime.SINGLETON }),
+    professionalSkillRepository: singleton(MongoProfessionalSkillRepository),
+    createProfessionalSkillUseCase: singleton(CreateProfessionalSkillUseCase),
+    listProfessionalSkillsUseCase: singleton(ListProfessionalSkillsUseCase),
+    getProfessionalSkillUseCase: singleton(GetProfessionalSkillUseCase),
+    updateProfessionalSkillUseCase: singleton(UpdateProfessionalSkillUseCase),
+    deleteProfessionalSkillUseCase: singleton(DeleteProfessionalSkillUseCase),
+    professionalSkillController: singleton(ProfessionalSkillController),
 
-    serviceRepository: asClass(MongoServiceRepository, { lifetime: Lifetime.SINGLETON }),
-    createServiceUseCase: asClass(CreateServiceUseCase, { lifetime: Lifetime.SINGLETON }),
-    listServicesUseCase: asClass(ListServicesUseCase, { lifetime: Lifetime.SINGLETON }),
-    getServiceUseCase: asClass(GetServiceUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateServiceUseCase: asClass(UpdateServiceUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteServiceUseCase: asClass(DeleteServiceUseCase, { lifetime: Lifetime.SINGLETON }),
-    serviceController: asClass(ServiceController, { lifetime: Lifetime.SINGLETON }),
+    serviceRepository: singleton(MongoServiceRepository),
+    createServiceUseCase: singleton(CreateServiceUseCase),
+    listServicesUseCase: singleton(ListServicesUseCase),
+    getServiceUseCase: singleton(GetServiceUseCase),
+    updateServiceUseCase: singleton(UpdateServiceUseCase),
+    deleteServiceUseCase: singleton(DeleteServiceUseCase),
+    serviceController: singleton(ServiceController),
 
-    categoryRepository: asClass(MongoCategoryRepository, { lifetime: Lifetime.SINGLETON }),
-    createCategoryUseCase: asClass(CreateCategoryUseCase, { lifetime: Lifetime.SINGLETON }),
-    listCategoriesUseCase: asClass(ListCategoriesUseCase, { lifetime: Lifetime.SINGLETON }),
-    getCategoryUseCase: asClass(GetCategoryUseCase, { lifetime: Lifetime.SINGLETON }),
-    updateCategoryUseCase: asClass(UpdateCategoryUseCase, { lifetime: Lifetime.SINGLETON }),
-    deleteCategoryUseCase: asClass(DeleteCategoryUseCase, { lifetime: Lifetime.SINGLETON }),
-    categoryController: asClass(CategoryController, { lifetime: Lifetime.SINGLETON }),
+    categoryRepository: singleton(MongoCategoryRepository),
+    createCategoryUseCase: singleton(CreateCategoryUseCase),
+    listCategoriesUseCase: singleton(ListCategoriesUseCase),
+    getCategoryUseCase: singleton(GetCategoryUseCase),
+    updateCategoryUseCase: singleton(UpdateCategoryUseCase),
+    deleteCategoryUseCase: singleton(DeleteCategoryUseCase),
+    categoryController: singleton(CategoryController),
 
-    messageRepository: asClass(MongoMessageRepository, { lifetime: Lifetime.SINGLETON }),
-    mailSender: asClass(BrevoMailSender, { lifetime: Lifetime.SINGLETON }),
-    createMessageUseCase: asClass(CreateMessageUseCase, { lifetime: Lifetime.SINGLETON }),
-    messageController: asClass(MessageController, { lifetime: Lifetime.SINGLETON }),
+    messageRepository: singleton(MongoMessageRepository),
+    mailSender: singleton(BrevoMailSender),
+    createMessageUseCase: singleton(CreateMessageUseCase),
+    messageController: singleton(MessageController),
 
     folder: asValue(env.CLOUDINARY_FOLDER),
   });
