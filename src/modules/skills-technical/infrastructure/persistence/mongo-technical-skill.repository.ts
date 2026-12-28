@@ -41,6 +41,11 @@ export class MongoTechnicalSkillRepository implements TechnicalSkillRepository {
     return doc ? toDomain(doc) : null;
   }
 
+  async findByIds(ids: string[]): Promise<TechnicalSkill[]> {
+    const docs = await TechnicalSkillModel.find({ _id: { $in: ids } }).populate(RELATIONS).lean<Populated[]>();
+    return docs.map(toDomain);
+  }
+
   async existsByName(name: string): Promise<boolean> {
     const doc = await TechnicalSkillModel.exists({ name });
     return !!doc;

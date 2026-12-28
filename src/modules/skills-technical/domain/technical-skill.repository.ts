@@ -10,6 +10,7 @@ export interface TechnicalSkillFilter {
 export interface TechnicalSkillRepository {
   findAll(query: PaginationQuery, filter?: TechnicalSkillFilter): Promise<PaginationResponse<TechnicalSkill>>;
   findById(id: string): Promise<TechnicalSkill | null>;
+  findByIds(ids: string[]): Promise<TechnicalSkill[]>;
   existsByName(name: string): Promise<boolean>;
   existsByCategory(categoryId: string): Promise<boolean>;
   save(skill: TechnicalSkill): Promise<TechnicalSkill>;

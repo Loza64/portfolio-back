@@ -6,7 +6,8 @@ describe('findTechnologies', () => {
   const skills = [new TechnicalSkill('a', 'React', null, null), new TechnicalSkill('b', 'Strapi', null, null)];
   const repository: jest.Mocked<TechnicalSkillRepository> = {
     findAll: jest.fn(),
-    findById: jest.fn(async (id) => skills.find((skill) => skill.id === id) ?? null),
+    findById: jest.fn(),
+    findByIds: jest.fn(async (ids) => skills.filter((skill) => ids.includes(skill.id))),
     existsByName: jest.fn(),
     existsByCategory: jest.fn(),
     save: jest.fn(),
@@ -14,9 +15,12 @@ describe('findTechnologies', () => {
     delete: jest.fn(),
   };
 
-  it('conserva el orden en que se enviaron', async () => {
+  beforeEach(() => repository.findByIds.mockClear());
+
+  it('conserva el orden en que se enviaron, con una sola busqueda', async () => {
     const found = await findTechnologies(repository, [{ id: 'b' }, { id: 'a' }]);
     expect(found.map(({ name }) => name)).toEqual(['Strapi', 'React']);
+    expect(repository.findByIds).toHaveBeenCalledTimes(1);
   });
 
   it('avisa si una habilidad no existe', async () => {
