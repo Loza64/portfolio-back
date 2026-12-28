@@ -99,6 +99,14 @@ const projectFields = {
   to,
 };
 
+const technologies: Schema = {
+  type: 'array',
+  maxItems: 20,
+  uniqueItems: true,
+  description: 'Habilidades técnicas usadas, en el orden en que se muestran.',
+  items: ref('TechnologyRef'),
+};
+
 const technicalSkillFields = {
   name: { type: 'string', minLength: 1, maxLength: 50, description: 'Nombre de la tecnología. No se puede repetir.' },
   percentage: nullable('integer', 'Nivel de dominio, de 0 a 100. Opcional; el sitio no lo muestra.', {
@@ -163,9 +171,14 @@ export const schemas: Record<string, Schema> = {
       description: 'Experiencia en la que se hizo, o `null`.',
       oneOf: [ref('ProjectExperience'), { type: 'null' }],
     },
+    technologies: {
+      type: 'array',
+      description: 'Habilidades técnicas usadas.',
+      items: ref('ProjectTechnology'),
+    },
   }),
-  CreateProject: input({ ...projectFields, image, experience }, ['title', 'description', 'links', 'from', 'image']),
-  UpdateProject: input({ ...projectFields, image, experience }, []),
+  CreateProject: input({ ...projectFields, image, experience, technologies }, ['title', 'description', 'links', 'from', 'image']),
+  UpdateProject: input({ ...projectFields, image, experience, technologies }, []),
   ProjectPage: page('Project'),
   ProjectLinks: {
     type: 'object',
@@ -213,6 +226,18 @@ export const schemas: Record<string, Schema> = {
     required: ['id'],
     additionalProperties: false,
     properties: { id: { ...id, description: 'Id que devolvió `POST /api/about`.' } },
+  },
+  TechnologyRef: {
+    type: 'object',
+    description: 'Referencia a una habilidad creada con `POST /api/skills/technical`.',
+    required: ['id'],
+    additionalProperties: false,
+    properties: { id: { ...id, description: 'Id que devolvió `POST /api/skills/technical`.' } },
+  },
+  ProjectTechnology: {
+    type: 'object',
+    required: ['id', 'name', 'image'],
+    properties: { id, name: { type: 'string' }, image: uploadedImage },
   },
   ProjectExperience: {
     type: 'object',

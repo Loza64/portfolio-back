@@ -1,7 +1,7 @@
 import { PaginationQuery, PaginationResponse } from 'src/shared/domain/pagination';
 import { Project } from 'src/modules/projects/domain/project.entity';
 
-export type ProjectChanges = Partial<Pick<Project, 'title' | 'description' | 'links' | 'from' | 'to' | 'image' | 'experience'>>;
+export type ProjectChanges = Partial<Pick<Project, 'title' | 'description' | 'links' | 'from' | 'to' | 'image' | 'experience' | 'technologies'>>;
 
 export interface ProjectRepository {
   findAll(query: PaginationQuery): Promise<PaginationResponse<Project>>;

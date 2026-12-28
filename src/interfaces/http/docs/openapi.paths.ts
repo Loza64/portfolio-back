@@ -135,13 +135,14 @@ export const paths: Json = {
       enlace: example('Agregar el repositorio', { links: { github: 'https://github.com/Loza64/portfolio-back' } }),
       imagen: example('Cambiar la imagen', { image: { id: examples.IDS.upload } }),
       experiencia: example('Conectarlo a una experiencia', { experience: { id: examples.IDS.about } }),
+      tecnologias: example('Cambiar sus tecnologías', { technologies: [{ id: examples.IDS.technicalSkill }] }),
       sinExperiencia: example('Quitarle la experiencia', { experience: null }),
     },
     updated: {
       ...examples.project,
       links: { ...examples.project.links, github: 'https://github.com/Loza64/portfolio-back' },
     },
-    notes: { create: `${IMAGE_FIRST} Con \`experience\` lo conectas a una experiencia (opcional).`, update: 'En `links`, enviar solo `github` no borra `app`.', remove: IMAGE_CLEANUP },
+    notes: { create: `${IMAGE_FIRST} Con \`experience\` lo conectas a una experiencia (opcional).`, update: 'En `links`, enviar solo `github` no borra `app`. `technologies` reemplaza la lista completa.', remove: IMAGE_CLEANUP },
   }),
   ...crud('/api/services', {
     tag: 'Servicios',

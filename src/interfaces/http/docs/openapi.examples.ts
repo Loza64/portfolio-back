@@ -73,6 +73,7 @@ export const projectInput = {
   to: '2025-12-31',
   image: { id: IDS.upload },
   experience: { id: IDS.about },
+  technologies: [{ id: IDS.technicalSkill }],
 };
 
 export const project = {
@@ -80,6 +81,7 @@ export const project = {
   ...projectInput,
   image: upload,
   experience: { id: IDS.about, title: aboutInput.title },
+  technologies: [{ id: IDS.technicalSkill, name: 'PostgreSQL', image: upload }],
   createdAt,
 };
 

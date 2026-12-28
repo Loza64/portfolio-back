@@ -1,10 +1,11 @@
-import { IsNotEmpty, IsOptional, IsString, Length, IsUrl, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsNotEmpty, IsOptional, IsString, Length, IsUrl, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { LocalizedText } from 'src/shared/domain/localized-text';
 import { IsLocalizedText } from 'src/shared/dto/localized-text.dto';
 import { IsPeriodEnd, IsPeriodStart } from 'src/shared/dto/period.dto';
 import { ImageRefDto } from 'src/modules/uploads/application/dto/image-ref.dto';
 import { ExperienceRefDto } from 'src/modules/projects/application/dto/experience-ref.dto';
+import { TechnologyRefDto } from 'src/modules/projects/application/dto/technology-ref.dto';
 
 export class ProjectLinksDto {
   @IsOptional()
@@ -45,4 +46,12 @@ export class CreateProjectDto {
   @ValidateNested()
   @Type(() => ExperienceRefDto)
   experience?: ExperienceRefDto | null;
+
+  @IsOptional()
+  @IsArray({ message: 'technologies debe ser una lista.' })
+  @ArrayMaxSize(20, { message: 'technologies admite hasta 20 habilidades.' })
+  @ArrayUnique((technology?: TechnologyRefDto) => technology?.id, { message: 'technologies no debe repetir habilidades.' })
+  @ValidateNested({ each: true })
+  @Type(() => TechnologyRefDto)
+  technologies?: TechnologyRefDto[];
 }

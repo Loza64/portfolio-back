@@ -2,6 +2,8 @@ import { AppError } from 'src/shared/domain/app-error';
 import { ensureValidPeriod } from 'src/shared/domain/period';
 import { AboutRepository } from 'src/modules/about/domain/about.repository';
 import { findExperience } from 'src/modules/projects/application/helpers/find-experience';
+import { findTechnologies } from 'src/modules/projects/application/helpers/find-technologies';
+import { TechnicalSkillRepository } from 'src/modules/skills-technical/domain/technical-skill.repository';
 import { UploadService } from 'src/modules/uploads/application/services/upload.service';
 import { Project } from 'src/modules/projects/domain/project.entity';
 import { ProjectRepository } from 'src/modules/projects/domain/project.repository';
@@ -12,6 +14,7 @@ export class UpdateProjectUseCase {
     private readonly projectRepository: ProjectRepository,
     private readonly uploadService: UploadService,
     private readonly aboutRepository: AboutRepository,
+    private readonly technicalSkillRepository: TechnicalSkillRepository,
   ) {}
 
   async execute(id: string, input: UpdateProjectDto): Promise<Project> {
@@ -20,10 +23,11 @@ export class UpdateProjectUseCase {
 
     ensureValidPeriod(input.from ?? current.from, input.to === undefined ? current.to : input.to);
 
-    const { image, experience, ...changes } = input;
+    const { image, experience, technologies, ...changes } = input;
     const project = await this.projectRepository.update(id, {
       ...changes,
       ...(image && { image: await this.uploadService.getForAttach(image.id) }),
+      ...(technologies && { technologies: await findTechnologies(this.technicalSkillRepository, technologies) }),
       ...(experience !== undefined && {
         experience: experience && (await findExperience(this.aboutRepository, experience.id)),
       }),

@@ -11,6 +11,12 @@ export interface ProjectExperience {
   title: LocalizedText;
 }
 
+export interface ProjectTechnology {
+  id: string;
+  name: string;
+  image: Upload | null;
+}
+
 export class Project {
   constructor(
     public readonly id: string,
@@ -21,6 +27,7 @@ export class Project {
     public readonly from: string,
     public readonly to: string | null = null,
     public readonly experience: ProjectExperience | null = null,
+    public readonly technologies: ProjectTechnology[] = [],
     public readonly createdAt: Date = new Date(),
   ) {}
 
@@ -34,6 +41,7 @@ export class Project {
       from: this.from,
       to: this.to,
       experience: this.experience,
+      technologies: this.technologies.map(({ id, name, image }) => ({ id, name, image: image?.toPublic() ?? null })),
       createdAt: this.createdAt,
     };
   }

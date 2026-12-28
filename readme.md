@@ -164,6 +164,9 @@ y el front muestra el elegido. Aplica a `title` y `description` de `about`, `des
 Cada proyecto puede conectarse a **una** experiencia, y una experiencia puede tener varios proyectos. Al crear o
 editar el proyecto se envía `"experience": { "id": "..." }`, o `null` para quitarla.
 
+Con `"technologies": [{ "id": "..." }]` se indican sus habilidades técnicas, en el orden en que se muestran. Al editar, la
+lista enviada reemplaza a la anterior; `[]` la deja vacía.
+
 ### Servicios (`services`)
 
 ```json
