@@ -1,4 +1,4 @@
-import { afterCursor } from 'src/shared/infrastructure/database/paginate';
+import { afterCursor } from 'src/shared/infrastructure/database/after-cursor';
 
 describe('afterCursor', () => {
   it('sigue despues del ultimo registro y desempata por id', () => {

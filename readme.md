@@ -81,6 +81,13 @@ constructor. Para agregar una clase:
 `composition-root.spec.ts` resuelve todo lo registrado, así que un nombre mal escrito falla en las
 pruebas. Por esa inyección por nombre, el código compilado no debe minificarse.
 
+## Base de datos
+
+MongoDB, con esquemas de Mongoose. Son 8 colecciones: los textos en dos idiomas y los enlaces van dentro de cada
+documento, y las imágenes, experiencias, categorías y tecnologías se guardan como referencias (`ObjectId`).
+
+![Colecciones de MongoDB y sus referencias](docs/base-de-datos.png)
+
 ## Imágenes (módulo `uploads`)
 
 Las imágenes se suben una vez y las entidades las referencian por `id`. Los archivos viven en
@@ -314,8 +321,3 @@ throw new AppError('notFound', 'Proyecto no encontrado');
 
 El `errorHandler` compartido lo traduce: `invalid` 400, `unauthorized` 401, `notFound` 404, `conflict` 409 y
 `unavailable` 503.
-
-### Nota
-
-Esta aplicación es de uso libre. Borra la carpeta `.git` después de clonar el repositorio para
-evitar problemas al subir tu propio backend a GitHub.
