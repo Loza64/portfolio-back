@@ -1,5 +1,8 @@
 # Node-TS: Backend con Clean Architecture (Hexagonal + Use Cases)
 
+[![CI](https://github.com/Loza64/portfolio-back/actions/workflows/ci.yml/badge.svg)](https://github.com/Loza64/portfolio-back/actions/workflows/ci.yml)
+[![Docker Hub](https://img.shields.io/docker/v/loza64/portfolio-back?label=docker%20hub&sort=semver)](https://hub.docker.com/r/loza64/portfolio-back)
+
 Backend Node.js + TypeScript + Express organizado con **Clean Architecture / Arquitectura
 Hexagonal (Ports & Adapters)**, el mismo patrón que usan equipos backend senior en
 Mercado Libre, Nubank, Rappi, etc. para desacoplar la lógica de negocio del framework.
